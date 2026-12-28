@@ -76,6 +76,40 @@ main{position:relative;overflow:hidden}.cover,.hero,section.gelap{overflow:hidde
 .ucap small{display:block;opacity:.6}.ucap p{margin:4px 0;white-space:pre-line;overflow-wrap:anywhere}.ucap div{min-width:0}
 .ic{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:50%;background:#1f9d4c;color:#fff;font:700 12px system-ui}.ic.x{background:#d62339}
 footer{margin-top:40px;font-size:.85rem;opacity:.8}
+
+/* Tema admin: kaca lembut */
+.adm{background:#cfd5ee radial-gradient(circle at 88% 12%,#e6d3ee 0,transparent 45%),radial-gradient(circle at 8% 85%,#b9c4ea 0,transparent 50%);background-attachment:fixed;min-height:100vh}
+.adm main{background:transparent;color:#2b2350}
+.adm main:has(.masuk){display:flex;flex-direction:column;justify-content:center;padding:24px}
+.adm .kartu,.adm .item,.adm .stat div{background:linear-gradient(160deg,#ffffffb3,#ffffff66);border:1.5px solid #fff;border-radius:28px;box-shadow:0 20px 40px #4b408014;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.adm .masuk{margin:0;padding:44px 22px;border-radius:32px;text-align:center}
+.adm .masuk h2{font-size:1.6rem}.adm .masuk p{margin:8px auto 28px;max-width:230px}
+.adm input,.adm textarea,.adm #cari{background:#fff;border:1.5px solid transparent;border-radius:12px;color:#2b2350}
+.adm .masuk input{margin:7px 0;padding:16px}
+.adm input:focus,.adm textarea:focus{border-color:#a98cf0;box-shadow:0 0 0 4px #a98cf033}
+.adm button{background:#ea5b70;color:#fff;border-radius:12px;box-shadow:0 12px 24px #ea5b7040}
+.adm .masuk button{margin-top:24px;padding:15px}
+.adm button.soft,.adm #csv,.adm .item .aksi button,.adm .chip button{background:#fff;color:#2b2350;box-shadow:0 6px 16px #4b408014}
+.adm .item .aksi .hapus,.adm .chip button+button{background:#fde4e8;color:#c22f48}
+.adm .steps button{background:#ffffff99;color:#6d668c;box-shadow:none}
+.adm .steps button.on{background:#fff;color:#2b2350;box-shadow:0 8px 18px #4b408026}
+.adm nav{background:#ffffffd9;border:1.5px solid #fff;border-bottom:0;border-radius:24px 24px 0 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.adm nav button{background:none;color:#6d668c;box-shadow:none}
+.adm nav button.on{background:#fde4e8;color:#d9435c}
+.adm .ava{background:linear-gradient(150deg,#b183fb,#8b5cf0)}
+.adm .tiles div{border:1.5px solid #ffffff99;border-radius:24px}
+.adm small{color:#6d668c}
+.adm progress{accent-color:#8b6be8}
+.adm label input[type=checkbox]:checked{background:#8b6be8}
+
+.dlg{width:min(88vw,340px);border:0;border-radius:26px;padding:24px 20px;background:#fff;color:#2b2350;text-align:center;box-shadow:0 30px 60px #0005}
+.dlg::backdrop{background:#1d122899;backdrop-filter:blur(4px)}
+.dlg h3{margin:0 0 14px;font-size:1.05rem;line-height:1.5}.dlg div{display:flex;gap:10px;margin-top:12px}
+.dlg input,.adm .dlg input{background:#f3f1f8}
+.dlg button[value=batal],.adm .dlg button[value=batal]{background:#efedf5;color:#2b2350;box-shadow:none}
+.dlg[open]{animation:muncul .18s ease-out}@keyframes muncul{from{opacity:0;scale:.94}}
+.toast{position:fixed;left:50%;bottom:100px;translate:-50% 0;z-index:50;max-width:85vw;width:max-content;padding:12px 20px;border-radius:30px;background:#2b2350;color:#fff;font-size:.9rem;text-align:center;box-shadow:0 10px 30px #0004}
+.adm .item .aksi button.wa{grid-column:1/-1;background:#1f9d4c;color:#fff;padding:13px}
 </style></head><body><main id="app">Memuat…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -86,6 +120,32 @@ const KEY_SB='sb_publishable_-7MRNAWpVM_yqCL_yxyjag_6leRdhL5';
 const db=supabase.createClient(URL_SB,KEY_SB),app=document.getElementById('app'),q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const tgl=s=>s?new Date(s).toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'}):'';
+
+// Dialog & notifikasi buatan sendiri
+function pesan(t){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;(document.querySelector('dialog[open]')||document.body).append(d);setTimeout(()=>d.remove(),2600)}
+function dialog(judul,{isi,ya='Oke',batal}={}){return new Promise(res=>{
+  const d=document.createElement('dialog');d.className='dlg';
+  d.innerHTML='<form method="dialog"><h3></h3><input><div><button value="batal"></button><button value="ya"></button></div></form>';
+  const f=d.firstChild,i=f.querySelector('input'),[b,y]=f.querySelectorAll('button');
+  f.querySelector('h3').textContent=judul;y.textContent=ya;b.textContent=batal||'';b.hidden=!batal;
+  if(isi===undefined)i.remove();else{i.value=isi;i.setAttribute('aria-label',judul)}
+  f.onsubmit=e=>{e.preventDefault();d.close(e.submitter?.value||'ya')};
+  b.type='button';b.onclick=()=>d.close('batal');
+  d.onclose=()=>{d.remove();res(d.returnValue==='ya'?(isi===undefined?true:i.value):null)};
+  document.body.append(d);d.showModal()})}
+const tanya=(t,ya='Ya')=>dialog(t,{ya,batal:'Batal'});
+async function salin(teks,ok){
+  try{await navigator.clipboard.writeText(teks);pesan(ok)}
+  catch{if(await dialog('Tekan Salin untuk menyalin',{isi:teks,ya:'Salin',batal:'Tutup'})!==null)
+    navigator.clipboard.writeText(teks).then(()=>pesan(ok),()=>pesan('Gagal menyalin'))}}
+
+// Kirim WhatsApp. Isian: "Nama" atau "Nama, 08xxxx"
+function tautanWA(baris,x){
+  const [,nama,no]=baris.match(/^(.*?)(?:[,;]\s*(\+?[\d\s-]{8,}))?$/);
+  let hp=(no||'').replace(/\D/g,'');if(hp[0]==='0')hp='62'+hp.slice(1);
+  const n=nama.trim(),link=location.origin+location.pathname+'?w='+x.slug+'&to='+encodeURIComponent(n);
+  const teks=`Assalamu'alaikum Wr. Wb.\nBismillahirrahmanirrahim.\n\nYth. ${n},\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:\n\n*${x.pria} & ${x.wanita}*\n\nInfo lengkap acara ada di link undangan berikut:\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nWassalamu'alaikum Wr. Wb.\nTerima kasih.`;
+  return {nama:n,url:'https://wa.me/'+hp+'?text='+encodeURIComponent(teks)}}
 
 async function undangan(slug){
   const {data:u}=await db.from('invitations').select().eq('slug',slug).eq('published',true).maybeSingle();
@@ -117,13 +177,13 @@ async function undangan(slug){
   const au=$('au');
   $('buka').onclick=()=>{$('cv').remove();scrollTo(0,0);au?.play()};
   if(au)$('mus').onclick=()=>au.paused?au.play():au.pause();
-  if($('salin'))$('salin').onclick=()=>prompt('Salin nomor:',(u.norek||u.rekening).replace(/[^0-9]/g,''));
+  if($('salin'))$('salin').onclick=()=>salin((u.norek||u.rekening).replace(/[^0-9]/g,''),'Nomor tersalin');
   const hitung=()=>{const t=Math.max(0,new Date(u.waktu)-Date.now())/1000;
     $('cd').innerHTML=[['Hari',t/86400],['Jam',t/3600%24],['Menit',t/60%60],['Detik',t%60]].map(([l,v])=>`<div><b>${Math.floor(v)}</b>${l}</div>`).join('')};
   hitung();setInterval(hitung,1000);
   $('f').onsubmit=async e=>{e.preventDefault();
     const {error}=await db.from('rsvps').insert({invitation_id:u.id,nama:$('n').value,hadir:$('hy').checked,pesan:$('p').value});
-    if(error)alert('Gagal mengirim: '+error.message);else{$('f').textContent='Terima kasih, konfirmasi terkirim.';muat()}};
+    if(error)pesan('Gagal mengirim: '+error.message);else{$('f').textContent='Terima kasih, konfirmasi terkirim.';muat()}};
 }
 
 async function rekap(kode){
@@ -134,20 +194,19 @@ async function rekap(kode){
   <p>${r.length} konfirmasi: ${r.filter(x=>x.hadir).length} hadir, ${r.filter(x=>!x.hadir).length} tidak hadir</p>
   ${r.map(x=>`<div class="item"><b>${esc(x.nama)}</b> (${x.hadir?'hadir':'tidak hadir'})<br>${esc(x.pesan)}</div>`).join('')||'<p>Belum ada konfirmasi.</p>'}
   <button id="ulang">Muat ulang</button>
-  <h2>Kirim undangan</h2><textarea id="tamu" rows="5" placeholder="Nama tamu, satu per baris"></textarea><button id="buat">Buat daftar kirim</button><div id="kirim"></div>`;
+  <h2>Kirim undangan</h2><textarea id="tamu" rows="5" placeholder="Satu tamu per baris. Contoh: Irawan, 081234567890"></textarea><button id="buat">Buat daftar kirim</button><div id="kirim"></div>`;
   try{$('tamu').value=localStorage.getItem(kode)||''}catch{}
   $('buat').onclick=()=>{try{localStorage.setItem(kode,$('tamu').value)}catch{}
     $('kirim').innerHTML=$('tamu').value.split('\n').map(n=>n.trim()).filter(Boolean).map(n=>{
-      const link=location.origin+location.pathname+'?w='+data.slug+'&to='+encodeURIComponent(n);
-      const pesan=`Kepada Yth. ${n},\n\nTanpa mengurangi rasa hormat, kami mengundang Anda ke pernikahan ${data.pria} & ${data.wanita}.\n\nInfo lengkap:\n${link}\n\nTerima kasih.`;
-      return `<div class="item"><b>${esc(n)}</b><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(pesan)}">Kirim WhatsApp</a></div>`}).join('')};
+      const w=tautanWA(n,data);
+      return `<div class="item"><b>${esc(w.nama)}</b><a class="btn" target="_blank" rel="noopener" href="${esc(w.url)}">Kirim WhatsApp</a></div>`}).join('')};
   $('ulang').onclick=()=>rekap(kode);
 }
 
 function login(){
   document.body.className='adm';
   app.innerHTML='<div class="kartu masuk"><h2>Selamat datang</h2><p>Masuk untuk mengelola undangan.</p><form id="f"><input id="e" type="email" placeholder="Email" required><input id="s" type="password" placeholder="Password" required><button>Masuk</button></form></div>';
-  $('f').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('e').value,password:$('s').value});error?alert(error.message):admin();};
+  $('f').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('e').value,password:$('s').value});error?pesan(error.message):admin();};
 }
 
 async function upload(file){
@@ -163,14 +222,14 @@ async function admin(edit,tab){
   const {data:list,error}=await db.from('invitations').select('*,rsvps(*)').order('id',{ascending:false});
   if(error)return app.textContent=error.message;
   document.body.className='adm';
-  const u=edit||{},rs=list.flatMap(x=>x.rsvps),nm=session.user.email.split('@')[0];
+  const u=edit||{},rs=list.flatMap(x=>x.rsvps),nm='Admin Ganteng';
   const lokal=u.waktu?new Date(new Date(u.waktu)-new Date(u.waktu).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
   const F=(id,l,a='')=>`<label>${l}<input id="${id}" value="${esc(u[id])}" ${a}></label>`;
   const T=(id,l,a='')=>`<label>${l}<textarea id="${id}" rows="2" ${a}>${esc(u[id])}</textarea></label>`;
   const U=(id,l,a='accept="image/*"')=>`<label>${l}<input id="${id}" type="file" ${a}></label>`;
   const steps=['Mempelai','Acara','Media','Hadiah'];
   app.innerHTML=`<header><div><small>Selamat datang</small><h2>${esc(nm)}</h2></div><i class="ava">${esc(nm[0].toUpperCase())}</i></header>
-  <div data-v="home"><div class="tiles">${[['Undangan',list.length,'#86bf4f'],['Draft',list.filter(x=>!x.published).length,'#f4b93e'],['Tamu hadir',rs.filter(r=>r.hadir).length,'#4a90e2'],['Tidak hadir',rs.filter(r=>!r.hadir).length,'#e4485a']].map(([l,v,c])=>`<div style="background:${c}">${l}<b>${v}</b></div>`).join('')}</div>
+  <div data-v="home"><div class="tiles">${[['Undangan',list.length,'#8b6be8'],['Draft',list.filter(x=>!x.published).length,'#e69a5b'],['Tamu hadir',rs.filter(r=>r.hadir).length,'#5b86e5'],['Tidak hadir',rs.filter(r=>!r.hadir).length,'#ea5b70']].map(([l,v,c])=>`<div style="background:${c}">${l}<b>${v}</b></div>`).join('')}</div>
     <button id="csv" class="soft">Unduh semua konfirmasi (CSV)</button></div>
   <div data-v="list"><input id="cari" placeholder="Cari nama atau slug"><div id="l"></div></div>
   <div data-v="form"><div class="steps">${steps.map((n,i)=>`<button type="button" data-s="${i}">${n}</button>`).join('')}</div>
@@ -186,20 +245,22 @@ async function admin(edit,tab){
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>langkah(+b.dataset.s));
   $('f').addEventListener('invalid',e=>langkah(sets.indexOf(e.target.closest('fieldset'))),true);
   app.querySelectorAll('nav button').forEach(b=>b.onclick=async()=>{const v=b.dataset.t;
-    if(v==='out'){if(confirm('Keluar dari akun?')){await db.auth.signOut();login()}}
+    if(v==='out'){if(await tanya('Keluar dari akun?','Keluar')){await db.auth.signOut();login()}}
     else if(v==='form'&&u.id)admin(null,'form');else lihat(v)});
   list.forEach((x,i)=>{const d=document.createElement('div');d.className='item';
     const h=x.rsvps.filter(r=>r.hadir).length,n=x.rsvps.length;
-    d.innerHTML=`<div class="kepala"><i style="background:${['#4a90e2','#86bf4f','#e4485a','#f4b93e'][i%4]}">${esc(x.pria[0]+x.wanita[0])}</i><div><b>${esc(x.pria)} &amp; ${esc(x.wanita)}</b><small>${esc(x.slug)} · ${x.published?'Terbit':'Draft'}</small></div></div>
+    d.innerHTML=`<div class="kepala"><i style="background:${['#5b86e5','#8b6be8','#ea5b70','#e69a5b'][i%4]}">${esc(x.pria[0]+x.wanita[0])}</i><div><b>${esc(x.pria)} &amp; ${esc(x.wanita)}</b><small>${esc(x.slug)} · ${x.published?'Terbit':'Draft'}</small></div></div>
     <progress max="${n||1}" value="${h}"></progress><details><summary>${h} hadir, ${n-h} tidak hadir</summary>${x.rsvps.map(r=>`<p>${esc(r.nama)}: ${r.hadir?'hadir':'tidak hadir'}<br>${esc(r.pesan)}</p>`).join('')}</details>
-    <div class="aksi"><button>Edit</button><button>Salin link</button><button>Rekap client</button><button class="hapus">Hapus</button></div>`;
-    const [a,b,c,z]=d.querySelectorAll('button');
+    <div class="aksi"><button>Edit</button><button>Salin link</button><button>Rekap client</button><button class="hapus">Hapus</button><button class="wa">Kirim WA</button></div>`;
+    const [a,b,c,z,wa]=d.querySelectorAll('button');
+    wa.onclick=async()=>{const isi=await dialog('Nama tamu (boleh tambah koma lalu nomor WA)',{isi:'',ya:'Buka WhatsApp',batal:'Batal'});
+      if(!isi?.trim())return;const {url}=tautanWA(isi.trim(),x);if(!window.open(url,'_blank'))location.href=url};
     a.onclick=()=>admin(x,'form');
-    b.onclick=()=>prompt('Salin link ini:',location.origin+location.pathname+'?w='+x.slug);
+    b.onclick=()=>salin(location.origin+location.pathname+'?w='+x.slug,'Link undangan tersalin');
     c.onclick=async()=>{let {data,error}=await db.from('rekap_kode').select('kode').eq('invitation_id',x.id).maybeSingle();
       if(!data&&!error)({data,error}=await db.from('rekap_kode').insert({invitation_id:x.id}).select('kode').single());
-      error?alert(error.message):prompt('Kirim link ini HANYA ke client:',location.origin+location.pathname+'?rekap='+data.kode)};
-    z.onclick=async()=>{if(!confirm('Hapus undangan ini beserta konfirmasinya?'))return;const {error}=await db.from('invitations').delete().eq('id',x.id);error?alert(error.message):admin(null,'list')};
+      error?pesan(error.message):salin(location.origin+location.pathname+'?rekap='+data.kode,'Link rekap tersalin. Kirim hanya ke client.')};
+    z.onclick=async()=>{if(!await tanya('Hapus undangan ini beserta konfirmasinya?','Hapus'))return;const {error}=await db.from('invitations').delete().eq('id',x.id);error?pesan(error.message):admin(null,'list')};
     d.dataset.q=(x.pria+' '+x.wanita+' '+x.slug).toLowerCase();$('l').append(d)});
   if(!list.length)$('l').innerHTML='<p>Belum ada undangan. Tekan Buat di menu bawah.</p>';
   $('cari').oninput=e=>[...$('l').children].forEach(d=>d.hidden=!d.dataset.q?.includes(e.target.value.toLowerCase()));
@@ -213,7 +274,7 @@ async function admin(edit,tab){
       const t=db.from('invitations');
       const {error}=u.id?await t.update(row).eq('id',u.id):await t.insert(row);
       if(error)throw error;admin(null,'list');
-    }catch(err){alert(err.message);$('ok').disabled=false;$('ok').textContent='Simpan undangan'}};
+    }catch(err){pesan(err.message);$('ok').disabled=false;$('ok').textContent='Simpan undangan'}};
   $('csv').onclick=()=>{const c=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
     const rows=[['undangan','nama','hadir','pesan'],...list.flatMap(x=>x.rsvps.map(r=>[x.slug,r.nama,r.hadir?'ya':'tidak',r.pesan]))];
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(c).join(',')).join('\n')],{type:'text/csv'}));a.download='rsvp.csv';a.click()};
@@ -221,9 +282,9 @@ async function admin(edit,tab){
     $('tpl').innerHTML=error?'Jalankan tambah.sql dulu.':'';
     (data||[]).forEach(t=>{const d=document.createElement('div');d.className='chip';d.innerHTML=`<button type="button">${esc(t.judul)}</button><button type="button" aria-label="Hapus template">×</button>`;
       const [p,h]=d.children;p.onclick=()=>$('kutipan').value=t.isi;
-      h.onclick=async()=>{if(!confirm('Hapus template '+t.judul+'?'))return;const {error}=await db.from('kutipan_template').delete().eq('id',t.id);error?alert(error.message):tpl()};$('tpl').append(d)})};
-  $('stpl').onclick=async()=>{const isi=$('kutipan').value.trim();if(!isi)return alert('Isi kutipannya dulu.');const judul=prompt('Nama template:');if(!judul)return;
-    const {error}=await db.from('kutipan_template').insert({judul,isi});error?alert(error.message):tpl()};
+      h.onclick=async()=>{if(!await tanya('Hapus template '+t.judul+'?','Hapus'))return;const {error}=await db.from('kutipan_template').delete().eq('id',t.id);error?pesan(error.message):tpl()};$('tpl').append(d)})};
+  $('stpl').onclick=async()=>{const isi=$('kutipan').value.trim();if(!isi)return pesan('Isi kutipannya dulu.');const judul=await dialog('Nama template',{isi:'',ya:'Simpan',batal:'Batal'});if(!judul)return;
+    const {error}=await db.from('kutipan_template').insert({judul,isi});error?pesan(error.message):tpl()};
   tpl();
   langkah(0);lihat(tab||'home');
 }
