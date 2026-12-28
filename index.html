@@ -414,9 +414,9 @@ function acara(u){
     +(/^https:\/\//.test(maps||'')?`<a class="btn" target="_blank" rel="noopener" href="${esc(maps)}"><svg class="kd" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12zM12 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></svg> Lihat Lokasi</a>`:'')+'</section>';
   const baru=r.waktu||r.tempat;
   return kartu('Akad Nikah',u.waktu?new Date(u.waktu):null,Z,u.tempat,u.maps)
-    +(baru||u.resepsi?kartu('Resepsi',r.waktu?new Date(r.waktu):null,{},r.tempat,r.maps||u.maps,baru?'':u.resepsi):'');
+    +(baru?kartu('Resepsi',r.waktu?new Date(r.waktu):null,{},r.tempat,r.maps||u.maps):'');
 }
-const ISIAN=[['pria','Panggilan pria',1],['lengkap_pria','Nama lengkap pria'],['ortu_pria','Orang tua pria'],['wanita','Panggilan wanita',1],['lengkap_wanita','Nama lengkap wanita'],['ortu_wanita','Orang tua wanita'],['waktu','Waktu akad',1,'datetime-local'],['tempat','Tempat akad',1],['resepsi','Resepsi: hari, jam, tempat'],['maps','Link Google Maps',0,'url'],['bank','Bank atau e-wallet'],['norek','Nomor rekening'],['an','Nama pemilik rekening']];
+const ISIAN=[['pria','Panggilan pria',1],['lengkap_pria','Nama lengkap pria'],['ortu_pria','Orang tua pria'],['wanita','Panggilan wanita',1],['lengkap_wanita','Nama lengkap wanita'],['ortu_wanita','Orang tua wanita'],['waktu','Waktu akad',1,'datetime-local'],['tempat','Tempat akad',1],['resepsi_waktu','Waktu resepsi',0,'datetime-local'],['resepsi_tempat','Tempat resepsi'],['maps','Link Google Maps',0,'url'],['bank','Bank atau e-wallet'],['norek','Nomor rekening'],['an','Nama pemilik rekening']];
 function formClient(){
   document.body.className='adm';
   app.innerHTML=`<h2>Isi data undangan</h2><form id="f" class="kartu">${ISIAN.map(([k,l,w,t])=>`<label>${l}<input id="${k}" type="${t||'text'}" maxlength="300" ${w?'required':''}></label>`).join('')}
@@ -449,7 +449,7 @@ async function admin(edit,tab){
   <div data-v="form"><button type="button" id="lc" class="soft" ${u.id?'hidden':''}><svg class="kd" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg> Salin link form client</button><div class="steps">${steps.map((n,i)=>`<button type="button" data-s="${i}">${n}</button>`).join('')}</div>
   <form id="f" class="kartu">
     <fieldset>${F('slug','Alamat link (slug)','required pattern="[a-z0-9\\-]+" placeholder="andi-sinta"')}${F('pria','Panggilan pria','required')}${F('lengkap_pria','Nama lengkap pria')}${T('ortu_pria','Orang tua pria')}${F('wanita','Panggilan wanita','required')}${F('lengkap_wanita','Nama lengkap wanita')}${T('ortu_wanita','Orang tua wanita')}</fieldset>
-    <fieldset><label>Waktu akad<input id="waktu" type="datetime-local" required value="${lokal}"></label>${T('tempat','Tempat akad','required')}${F('maps','Link lokasi akad (Google Maps)','type="url"')}${[['rw','Waktu resepsi','waktu','datetime-local'],['rt','Tempat resepsi','tempat','text'],['rm','Link lokasi resepsi (kosong = sama dengan akad)','maps','url']].map(([id,l,k,t])=>`<label>${l}<input id="${id}" type="${t}" value="${esc(u.gaya?.resepsi?.[k]||'')}"></label>`).join('')}${T('resepsi','Teks resepsi lama (dipakai jika waktu dan tempat resepsi kosong)')}${T('kutipan','Kutipan atau ayat')}<small>Pilih template</small><div id="tpl"></div><button type="button" id="stpl" class="soft">Simpan teks di atas sebagai template</button></fieldset>
+    <fieldset><label>Waktu akad<input id="waktu" type="datetime-local" required value="${lokal}"></label>${T('tempat','Tempat akad','required')}${F('maps','Link lokasi akad (Google Maps)','type="url"')}${[['rw','Waktu resepsi','waktu','datetime-local'],['rt','Tempat resepsi','tempat','text'],['rm','Link lokasi resepsi (kosong = sama dengan akad)','maps','url']].map(([id,l,k,t])=>`<label>${l}<input id="${id}" type="${t}" value="${esc(u.gaya?.resepsi?.[k]||'')}"></label>`).join('')}${T('kutipan','Kutipan atau ayat')}<small>Pilih template</small><div id="tpl"></div><button type="button" id="stpl" class="soft">Simpan teks di atas sebagai template</button></fieldset>
     <fieldset>${U('foto','Foto mempelai')}${U('gal','Galeri (maks. 8)','accept="image/*" multiple')}${U('hiasan','Hiasan PNG transparan')}${U('musik','Musik MP3','accept="audio/*"')}</fieldset>
     <fieldset>${F('bank','Bank atau e-wallet','placeholder="BCA"')}${F('norek','Nomor rekening','inputmode="numeric"')}${F('an','Nama pemilik rekening')}${[2,3].map(n=>{const r=u.gaya?.hadiah?.rek?.[n-2]||{};return [['bank','Bank atau e-wallet'],['norek','Nomor rekening'],['an','Nama pemilik']].map(([k,l])=>`<label>${l} ke-${n} (opsional)<input id="${k}${n}" value="${esc(r[k]||'')}"></label>`).join('')}).join('')}${[['kn','Nama penerima kado'],['khp','No. HP penerima'],['kal','Alamat kirim kado (opsional)']].map(([id,l],i)=>`<label>${l}<input id="${id}" value="${esc(u.gaya?.hadiah?.kirim?.[['nama','hp','alamat'][i]]||'')}"></label>`).join('')}${U('qr','QR code transfer')}<label>Aktif sampai (kosong = selamanya)<input id="aktif" type="date" value="${esc(u.aktif_sampai)}"></label><label><input id="lunas" type="checkbox" ${u.lunas?'checked':''}> Sudah lunas</label><label><input id="pub" type="checkbox" ${u.published?'checked':''}> Terbitkan</label></fieldset>
     <fieldset><iframe id="pv" title="Preview undangan"></iframe><button type="button" id="ulang" class="soft">Putar ulang preview</button>
@@ -493,6 +493,7 @@ async function admin(edit,tab){
       const [ambilData,buang]=d.querySelectorAll('button');
       ambilData.onclick=()=>{const isi={};for(const [k] of ISIAN)isi[k]=String(x.data[k]||'');
         if(String(x.data.foto||'').startsWith(URL_SB+'/storage/v1/object/public/wedding-assets/client/'))isi.foto=x.data.foto;
+        isi.gaya={resepsi:{waktu:isi.resepsi_waktu,tempat:isi.resepsi_tempat||String(x.data.resepsi||'')}};
         admin(isi,'form')};
       buang.onclick=async()=>{if(!await tanya('Hapus data client ini?','Hapus'))return;const {error}=await db.from('pengajuan').delete().eq('id',x.id);error?pesan(error.message):d.remove()};
       $('masuk').append(d)}});
@@ -501,7 +502,7 @@ async function admin(edit,tab){
   const bacaHadiah=()=>({rek:[2,3].map(n=>({bank:$('bank'+n).value,norek:$('norek'+n).value,an:$('an'+n).value})),kirim:{nama:$('kn').value,hp:$('khp').value,alamat:$('kal').value}});
   const lokalFile=new Map(),urlFile=f=>{if(!lokalFile.has(f))lokalFile.set(f,URL.createObjectURL(f));return lokalFile.get(f)};
   const pratinjau=()=>{const d={...u,gaya:{...bacaGaya(),hadiah:bacaHadiah(),resepsi:bacaResepsi()},lunas:$('lunas').checked,aktif_sampai:$('aktif').value||null};
-    for(const k of ['slug','pria','wanita','tempat','maps','bank','norek','an','lengkap_pria','lengkap_wanita','ortu_pria','ortu_wanita','resepsi','kutipan'])d[k]=$(k).value;
+    for(const k of ['slug','pria','wanita','tempat','maps','bank','norek','an','lengkap_pria','lengkap_wanita','ortu_pria','ortu_wanita','kutipan'])d[k]=$(k).value;
     d.pria=d.pria||'Pria';d.wanita=d.wanita||'Wanita';
     d.waktu=new Date($('waktu').value||Date.now()+2592e6).toISOString();
     for(const k of ['foto','qr','musik','hiasan'])if($(k).files[0])d[k]=urlFile($(k).files[0]);
@@ -535,7 +536,7 @@ async function admin(edit,tab){
     try{
       if($('gal').files.length>8)throw new Error('Galeri maksimal 8 foto');
       const row={waktu:new Date($('waktu').value).toISOString(),published:$('pub').checked,gaya:{...bacaGaya(),hadiah:bacaHadiah(),resepsi:bacaResepsi()}};
-      for(const k of ['slug','pria','wanita','tempat','maps','bank','norek','an','lengkap_pria','lengkap_wanita','ortu_pria','ortu_wanita','resepsi','kutipan'])row[k]=$(k).value;
+      for(const k of ['slug','pria','wanita','tempat','maps','bank','norek','an','lengkap_pria','lengkap_wanita','ortu_pria','ortu_wanita','kutipan'])row[k]=$(k).value;
       for(const k of ['foto','qr','musik','hiasan'])if($(k).files[0])row[k]=await upload($(k).files[0]);
       Object.entries(pakai).forEach(([k,v])=>row[k]??=v);
       if($('gal').files.length)row.galeri=await Promise.all([...$('gal').files].map(upload));
