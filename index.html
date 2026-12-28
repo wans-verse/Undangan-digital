@@ -252,6 +252,9 @@ body.adm::after{width:170px;height:170px;right:-95px;top:34%;background:linear-g
 .atas{position:sticky;top:0;z-index:15;margin:-24px -18px 14px;padding:18px 18px 12px;background:rgb(240 244 253/.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:0 0 28px 28px;box-shadow:0 8px 22px #6d85c21f}
 .atas header{margin:0}.atas>#cari,.atas>.steps,.atas>.saring{margin:12px 0 0}
 .label.tema{background:#dce8ff;color:#1747c9}
+/* login pas di tengah, tidak bisa digeser */
+html:has(.masuk),html:has(.masuk) body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+body.adm>main:has(.masuk){box-sizing:border-box;height:100vh;height:100dvh;min-height:0;overflow:auto;overscroll-behavior:none;justify-content:safe center;padding-top:16px;padding-bottom:16px}
 </style></head><body><main id="app"><div class="putar" role="status" aria-label="Memuat"></div></main><script>if(new URLSearchParams(location.search).has('w')||location.search.includes('pratinjau'))document.body.className='tunggu';else document.body.className='adm'</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
