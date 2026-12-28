@@ -349,7 +349,7 @@ async function admin(edit,tab){
     <fieldset><iframe id="pv" title="Preview undangan"></iframe><button type="button" id="ulang" class="soft">Putar ulang preview</button>
     ${PILIHAN.map(([k,l,o])=>`<label>${l}<select id="g_${k}">${o.map(v=>`<option ${({...GAYA,...u.gaya})[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}
     ${GESER.map(([k,l])=>`<label>${l}<input id="g_${k}" type="range" min="0" max="100" value="${Number(({...GAYA,...u.gaya})[k])}"></label>`).join('')}
-    <label>Template gaya<select id="tg"></select></label><button type="button" id="stg" class="soft">Simpan gaya ini sebagai template</button></fieldset>
+    <label>Template undangan<select id="tg"></select></label><button type="button" id="stg" class="soft">Simpan sebagai template undangan</button><button type="button" id="htg" class="soft">Hapus template terpilih</button></fieldset>
     <button id="ok">Simpan undangan</button></form></div>
   <nav>${[['home','⌂','Beranda'],['list','☰','Undangan'],['form','＋','Buat'],['out','⎋','Keluar']].map(([v,i,l])=>`<button type="button" data-t="${v}"><b>${i}</b>${l}</button>`).join('')}</nav>`;
   const lihat=v=>{app.querySelectorAll('[data-v]').forEach(e=>e.hidden=e.dataset.v!==v);app.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===v));scrollTo(0,0)};
@@ -376,6 +376,7 @@ async function admin(edit,tab){
     d.dataset.q=(x.pria+' '+x.wanita+' '+x.slug).toLowerCase();$('l').append(d)});
   if(!list.length)$('l').innerHTML='<p>Belum ada undangan. Tekan Buat di menu bawah.</p>';
   $('cari').oninput=e=>[...$('l').children].forEach(d=>d.hidden=!d.dataset.q?.includes(e.target.value.toLowerCase()));
+  const pakai={};
   const bacaGaya=()=>Object.fromEntries([...PILIHAN.map(([k])=>[k,$('g_'+k).value]),...GESER.map(([k])=>[k,+$('g_'+k).value])]);
   const lokalFile=new Map(),urlFile=f=>{if(!lokalFile.has(f))lokalFile.set(f,URL.createObjectURL(f));return lokalFile.get(f)};
   const pratinjau=()=>{const d={...u,gaya:bacaGaya()};
@@ -389,11 +390,25 @@ async function admin(edit,tab){
   sets[4].addEventListener('change',e=>{if(e.target.id!=='tg')jadwal()});
   $('ulang').onclick=pratinjau;
   app.querySelector('[data-s="4"]').addEventListener('click',pratinjau);
-  const ambil=()=>{try{return JSON.parse(localStorage.getItem('gayaTemplate'))||{}}catch{return {}}};
-  const isiTg=()=>$('tg').innerHTML='<option value="">Pilih template</option>'+Object.keys(ambil()).map(n=>`<option>${esc(n)}</option>`).join('');
-  $('tg').onchange=()=>{const t=ambil()[$('tg').value];if(!t)return;for(const k in t)if($('g_'+k))$('g_'+k).value=t[k];pratinjau()};
-  $('stg').onclick=async()=>{const n=await dialog('Nama template gaya',{isi:'',ya:'Simpan',batal:'Batal'});if(!n?.trim())return;
-    localStorage.setItem('gayaTemplate',JSON.stringify({...ambil(),[n.trim()]:bacaGaya()}));isiTg();pesan('Template tersimpan')};
+  let daftar=[];
+  const isiTg=async(pilih='')=>{const {data,error}=await db.from('template_undangan').select().order('nama');daftar=data||[];
+    $('tg').innerHTML=`<option value="">${error?'Jalankan template.sql dulu':'Pilih template'}</option>`+daftar.map(t=>`<option ${t.nama===pilih?'selected':''}>${esc(t.nama)}</option>`).join('')};
+  const terpilih=()=>daftar.find(t=>t.nama===$('tg').value);
+  $('tg').onchange=()=>{const t=terpilih();if(!t)return;const {gaya,kutipan,hiasan,musik}=t.isi;
+    for(const k in gaya)if($('g_'+k))$('g_'+k).value=gaya[k];
+    if(kutipan)$('kutipan').value=kutipan;
+    if(hiasan){u.hiasan=hiasan;pakai.hiasan=hiasan;$('hiasan').value=''}
+    if(musik){u.musik=musik;pakai.musik=musik;$('musik').value=''}
+    pratinjau()};
+  $('stg').onclick=async()=>{const nama=(await dialog('Nama template undangan',{isi:$('tg').value,ya:'Simpan',batal:'Batal'}))?.trim();if(!nama)return;
+    if(daftar.some(t=>t.nama===nama)&&!await tanya('Timpa template '+nama+'?','Timpa'))return;
+    try{const isi={gaya:bacaGaya(),kutipan:$('kutipan').value};
+      for(const k of ['hiasan','musik'])isi[k]=$(k).files[0]?await upload($(k).files[0]):u[k]||'';
+      const {error}=await db.from('template_undangan').upsert({nama,isi},{onConflict:'nama'});
+      if(error)throw error;pesan('Template tersimpan');isiTg(nama)}catch(err){pesan(err.message)}};
+  $('htg').onclick=async()=>{const t=terpilih();if(!t)return pesan('Pilih templatenya dulu.');
+    if(!await tanya('Hapus template '+t.nama+'?','Hapus'))return;
+    const {error}=await db.from('template_undangan').delete().eq('nama',t.nama);error?pesan(error.message):isiTg()};
   isiTg();
   $('f').onsubmit=async e=>{e.preventDefault();$('ok').disabled=true;$('ok').textContent='Menyimpan…';
     try{
@@ -401,6 +416,7 @@ async function admin(edit,tab){
       const row={waktu:new Date($('waktu').value).toISOString(),published:$('pub').checked,gaya:bacaGaya()};
       for(const k of ['slug','pria','wanita','tempat','maps','bank','norek','an','lengkap_pria','lengkap_wanita','ortu_pria','ortu_wanita','resepsi','kutipan'])row[k]=$(k).value;
       for(const k of ['foto','qr','musik','hiasan'])if($(k).files[0])row[k]=await upload($(k).files[0]);
+      Object.entries(pakai).forEach(([k,v])=>row[k]??=v);
       if($('gal').files.length)row.galeri=await Promise.all([...$('gal').files].map(upload));
       const t=db.from('invitations');
       const kirim=()=>u.id?db.from('invitations').update(row).eq('id',u.id):t.insert(row);
