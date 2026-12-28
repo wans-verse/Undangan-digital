@@ -58,7 +58,7 @@ async function undangan(slug){
   const muat=async()=>{const {data}=await db.rpc('ucapan',{s:u.slug});const r=data||[];
     $('uc').innerHTML=`<p>${r.filter(x=>x.hadir).length} hadir, ${r.filter(x=>!x.hadir).length} tidak hadir</p>`+r.map(x=>`<div class="item"><b>${esc(x.nama)}</b> (${x.hadir?'hadir':'tidak hadir'})<br>${esc(x.pesan)}</div>`).join('')};
   muat();
-  app.insertAdjacentHTML('beforeend','<img class="dekor kiri" src="bunga.png" alt="" onerror="this.remove()"><img class="dekor kanan" src="bunga.png" alt="" onerror="this.remove()">'+Array.from({length:18},()=>`<i class="debu" style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*9}s"></i>`).join(''));
+  app.insertAdjacentHTML('beforeend',`<img class="dekor kiri" src="${esc(u.hiasan||'bunga.png')}" alt="" onerror="this.remove()"><img class="dekor kanan" src="${esc(u.hiasan||'bunga.png')}" alt="" onerror="this.remove()">`+Array.from({length:18},()=>`<i class="debu" style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*9}s"></i>`).join(''));
   const io=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&e.target.classList.add('on')));
   app.querySelectorAll('section,h2,.foto,.grid img').forEach(e=>{e.classList.add('rv');io.observe(e)});
   const au=$('au');
@@ -110,6 +110,7 @@ async function admin(edit){
   <input id="maps" type="url" placeholder="Link Google Maps" value="${esc(u.maps)}">
   <input id="rek" placeholder="Rekening, contoh: BCA 1234567890 a.n. Irawan" value="${esc(u.rekening)}">
   <textarea id="lengkap_wanita" placeholder="Nama lengkap wanita">${esc(u.lengkap_wanita)}</textarea><textarea id="ortu_wanita" placeholder="Orang tua wanita, contoh: Putri dari Bapak A dan Ibu B">${esc(u.ortu_wanita)}</textarea><textarea id="lengkap_pria" placeholder="Nama lengkap pria">${esc(u.lengkap_pria)}</textarea><textarea id="ortu_pria" placeholder="Orang tua pria">${esc(u.ortu_pria)}</textarea><textarea id="resepsi" placeholder="Resepsi: hari, jam, tempat">${esc(u.resepsi)}</textarea><textarea id="kutipan" placeholder="Kutipan atau ayat">${esc(u.kutipan)}</textarea>
+  <label>Hiasan (PNG transparan)<input id="hiasan" type="file" accept="image/*"></label>
   <label>QR code transfer<input id="qr" type="file" accept="image/*"></label><label>Musik (MP3)<input id="musik" type="file" accept="audio/*"></label>
   <label>Foto mempelai<input id="foto" type="file" accept="image/*"></label><label>Galeri (maks. 8)<input id="gal" type="file" accept="image/*" multiple></label>
   <label><input id="pub" type="checkbox" ${u.published?'checked':''}> Terbitkan</label><button id="ok">Simpan undangan</button></form>
@@ -131,7 +132,7 @@ async function admin(edit){
     try{
       if($('gal').files.length>8)throw new Error('Galeri maksimal 8 foto');
       const row={slug:$('slug').value,pria:$('pria').value,wanita:$('wanita').value,waktu:new Date($('waktu').value).toISOString(),tempat:$('tempat').value,published:$('pub').checked,maps:$('maps').value,rekening:$('rek').value,lengkap_wanita:$('lengkap_wanita').value,ortu_wanita:$('ortu_wanita').value,lengkap_pria:$('lengkap_pria').value,ortu_pria:$('ortu_pria').value,resepsi:$('resepsi').value,kutipan:$('kutipan').value};
-      for(const k of ['qr','musik'])if($(k).files[0])row[k]=await upload($(k).files[0]);
+      for(const k of ['qr','musik','hiasan'])if($(k).files[0])row[k]=await upload($(k).files[0]);
       if($('foto').files[0])row.foto=await upload($('foto').files[0]);
       if($('gal').files.length)row.galeri=await Promise.all([...$('gal').files].map(upload));
       const t=db.from('invitations');
