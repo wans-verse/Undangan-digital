@@ -19,7 +19,7 @@ export async function onRequest({ request, next }) {
     const judul = 'The Wedding of ' + u.pria + ' & ' + u.wanita;
     const tanggal = new Date(u.waktu).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const meta = { 'og:type': 'website', 'og:url': request.url, 'og:title': judul, 'og:description': tanggal + '. Ketuk untuk membuka undangan.' };
-    if (u.foto) meta['og:image'] = u.foto;
+    if (u.foto) meta['og:image'] = 'https://wsrv.nl/?w=600&h=600&fit=cover&a=top&output=jpg&q=75&url=' + encodeURIComponent(u.foto);
     return new HTMLRewriter()
       .on('title', { element: e => { e.setInnerContent(judul); } })
       .on('head', { element: e => { e.append(Object.entries(meta).map(([k, v]) => '<meta property="' + k + '" content="' + aman(v) + '">').join(''), { html: true }); } })
