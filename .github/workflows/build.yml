@@ -61,7 +61,7 @@ jobs:
           cat > app/src/main/AndroidManifest.xml <<'X'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET"/>
-            <application android:label="WansVerse Undangan" android:icon="@drawable/ikon"
+            <application android:label="Undangan Wansverse" android:icon="@drawable/ikon"
                 android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
               <activity android:name=".MainActivity" android:exported="true"
                   android:windowSoftInputMode="adjustResize"
@@ -74,12 +74,72 @@ jobs:
             </application>
           </manifest>
           X
+          mkdir -p app/src/main/res/drawable-nodpi
+          base64 -d > app/src/main/res/drawable-nodpi/ikon_depan.webp <<'X'
+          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
+          X
           cat > app/src/main/res/drawable/ikon.xml <<'X'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-            <path android:fillColor="#FFFFFF" android:pathData="M0,0h108v108h-108z"/>
-            <path android:fillColor="#000000" android:pathData="M16,30h14l9,32l10,-32h10l10,32l9,-32h14l-17,50h-11l-10,-30l-10,30h-11z"/>
-          </vector>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/ikon_latar"/>
+            <foreground android:drawable="@drawable/ikon_depan"/>
+          </adaptive-icon>
+          X
+          mkdir -p app/src/main/res/values
+          cat > app/src/main/res/values/warna.xml <<'X'
+          <resources><color name="ikon_latar">#10152B</color></resources>
           X
           cat > app/src/main/java/id/wans/undangan/MainActivity.java <<'X'
           package id.wans.undangan;
@@ -186,7 +246,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/app/build/outputs/apk/release/app-release.apk WansVerse-Undangan.apk
-          gh release create "apk-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" WansVerse-Undangan.apk \
+          cp app/app/build/outputs/apk/release/app-release.apk Undangan-Wansverse.apk
+          gh release create "apk-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" Undangan-Wansverse.apk \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "WansVerse Undangan #${GITHUB_RUN_NUMBER}" --notes "APK terbaru" --latest
+            --title "Undangan Wansverse #${GITHUB_RUN_NUMBER}" --notes "APK terbaru" --latest
