@@ -1,5 +1,5 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Undangan Pernikahan</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--d:#2f3e34;--b:#fbfaf6;--g:#a8864a;--s:#e6ece3}*{box-sizing:border-box}
 body{margin:0;background:var(--s);color:var(--d);font:16px/1.6 system-ui,sans-serif}
@@ -27,6 +27,29 @@ section.gelap{border-radius:48% 48% 0 0/60px 60px 0 0;margin:30px -18px;padding:
 summary{cursor:pointer;padding:12px;border-radius:30px;background:#e2c48f;color:#24121f}
 @keyframes goyang{from{rotate:-4deg}to{rotate:6deg}}@keyframes naik{to{translate:0 -14px}}@keyframes jatuh{to{translate:30px 105vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+input,textarea{background:#fff;border:1.5px solid #e6dce0;border-radius:14px;padding:14px 16px;color:#24121f;outline:0;transition:.2s}
+input:focus,textarea:focus{border-color:#7a3b58;box-shadow:0 0 0 4px #7a3b5822}
+button,.btn{border:0;border-radius:14px;background:linear-gradient(135deg,#7a3b58,#4a2438);font-weight:600;cursor:pointer}
+button:active{transform:scale(.97)}button:disabled{opacity:.5}
+input[type=file]{border-style:dashed;font-size:.85rem}
+::file-selector-button{border:0;border-radius:10px;background:#f4e8ec;color:#4a2438;padding:8px 12px;margin-right:10px;font:600 .85rem inherit}
+.pilih{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pilih label{position:relative}.pilih input{position:absolute;opacity:0;width:1px}
+.pilih span{display:block;padding:13px;text-align:center;border:1.5px solid #e6dce0;border-radius:14px;background:#fff;color:#24121f}
+.pilih input:checked+span{background:#4a2438;color:#fff}.pilih input:focus-visible+span{outline:3px solid #e2c48f}
+.adm main{background:#faf6f7;color:#24121f;text-align:left}.adm h2{font:700 1.6rem 'Plus Jakarta Sans',sans-serif}
+.adm label{font-size:.85rem;font-weight:600;margin-top:10px}
+.adm label input[type=checkbox]{appearance:none;width:48px;height:28px;padding:0;border-radius:30px;background:#e6dce0;vertical-align:middle;margin-right:10px}
+.adm label input[type=checkbox]:checked{background:#7a3b58;box-shadow:inset -22px 0 0 -4px #fff}
+.adm label input[type=checkbox]:not(:checked){box-shadow:inset 22px 0 0 -4px #fff}
+.kartu,.adm .item,.adm #baru{background:#fff;border:0;border-radius:22px;padding:18px;margin:12px 0;box-shadow:0 8px 30px #4a243814}
+.masuk{margin-top:18vh;text-align:center}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat div{background:#fff;border-radius:18px;padding:14px;font-size:.85rem}.stat b{display:block;font-size:1.8rem;color:#7a3b58}
+#baru>summary{background:none;font-weight:700;padding:0}
+.adm .item button,#out,#csv{background:#f4e8ec;color:#4a2438}
+.adm .item button{width:auto;padding:9px 14px;margin:8px 6px 0 0;font-size:.85rem}
+.adm .item button:nth-of-type(3){background:#fdeaea;color:#a32626}
+.adm .item details{margin-top:12px}.adm .item summary{background:none;padding:4px 0;text-align:left}
 </style></head><body><main id="app">Memuat…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -53,7 +76,7 @@ async function undangan(slug){
   ${u.qr||u.rekening?`<section class="gelap"><h2>Amplop digital</h2><details><summary>Kirim hadiah</summary><p>Bagi yang berhalangan hadir, tanda kasih dapat dikirim lewat:</p>${u.qr?`<img src="${esc(u.qr)}" alt="QR code transfer" width="240">`:''}${u.rekening?`<p>${esc(u.rekening)}</p><button id="salin">Salin nomor</button>`:''}</details></section>`:''}
   ${u.musik?`<audio id="au" src="${esc(u.musik)}" loop></audio><button id="mus" aria-label="Putar atau jeda musik">♫</button>`:''}
   <h2>Konfirmasi kehadiran</h2><form id="f"><input id="n" placeholder="Nama" required maxlength="80" value="${esc(q.get('to'))}">
-  <select id="h"><option value="true">Hadir</option><option value="false">Tidak hadir</option></select>
+  <div class="pilih"><label><input type="radio" name="h" id="hy" checked><span>Hadir</span></label><label><input type="radio" name="h"><span>Tidak hadir</span></label></div>
   <textarea id="p" placeholder="Ucapan dan doa" maxlength="500"></textarea><button>Kirim konfirmasi</button></form><h2>Ucapan dan doa</h2><div id="uc"></div>`;
   const muat=async()=>{const {data}=await db.rpc('ucapan',{s:u.slug});const r=data||[];
     $('uc').innerHTML=`<p>${r.filter(x=>x.hadir).length} hadir, ${r.filter(x=>!x.hadir).length} tidak hadir</p>`+r.map(x=>`<div class="item"><b>${esc(x.nama)}</b> (${x.hadir?'hadir':'tidak hadir'})<br>${esc(x.pesan)}</div>`).join('')};
@@ -69,7 +92,7 @@ async function undangan(slug){
     $('cd').innerHTML=[['Hari',t/86400],['Jam',t/3600%24],['Menit',t/60%60],['Detik',t%60]].map(([l,v])=>`<div><b>${Math.floor(v)}</b>${l}</div>`).join('')};
   hitung();setInterval(hitung,1000);
   $('f').onsubmit=async e=>{e.preventDefault();
-    const {error}=await db.from('rsvps').insert({invitation_id:u.id,nama:$('n').value,hadir:$('h').value==='true',pesan:$('p').value});
+    const {error}=await db.from('rsvps').insert({invitation_id:u.id,nama:$('n').value,hadir:$('hy').checked,pesan:$('p').value});
     if(error)alert('Gagal mengirim: '+error.message);else{$('f').textContent='Terima kasih, konfirmasi terkirim.';muat()}};
 }
 
@@ -85,7 +108,8 @@ async function rekap(kode){
 }
 
 function login(){
-  app.innerHTML='<h2>Masuk admin</h2><form id="f"><input id="e" type="email" placeholder="Email" required><input id="s" type="password" placeholder="Password" required><button>Masuk</button></form>';
+  document.body.className='adm';
+  app.innerHTML='<div class="kartu masuk"><h2>Selamat datang</h2><p>Masuk untuk mengelola undangan.</p><form id="f"><input id="e" type="email" placeholder="Email" required><input id="s" type="password" placeholder="Password" required><button>Masuk</button></form></div>';
   $('f').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('e').value,password:$('s').value});error?alert(error.message):admin();};
 }
 
@@ -100,11 +124,12 @@ async function admin(edit){
   if(!(await db.auth.getSession()).data.session)return login();
   const {data:list,error}=await db.from('invitations').select('*,rsvps(*)').order('id',{ascending:false});
   if(error)return app.textContent=error.message;
+  document.body.className='adm';
   const u=edit||{};
   const lokal=u.waktu?new Date(new Date(u.waktu)-new Date(u.waktu).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
   const rs=list.flatMap(x=>x.rsvps);
-  app.innerHTML=`<h2>Dashboard</h2><p>${list.length} undangan, ${list.filter(x=>x.published).length} terbit, ${rs.length} RSVP, ${rs.filter(r=>r.hadir).length} hadir</p>
-  <form id="f"><input id="slug" placeholder="Slug, contoh: andi-sinta" pattern="[a-z0-9\\-]+" required value="${esc(u.slug)}">
+  app.innerHTML=`<h2>Dashboard</h2><div class="stat">${[['Undangan',list.length],['Terbit',list.filter(x=>x.published).length],['RSVP',rs.length],['Hadir',rs.filter(r=>r.hadir).length]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join('')}</div>
+  <details id="baru" ${u.id?'open':''}><summary>${u.id?'Edit undangan':'+ Buat undangan baru'}</summary><form id="f"><input id="slug" placeholder="Slug, contoh: andi-sinta" pattern="[a-z0-9\\-]+" required value="${esc(u.slug)}">
   <input id="pria" placeholder="Nama pria" required value="${esc(u.pria)}"><input id="wanita" placeholder="Nama wanita" required value="${esc(u.wanita)}">
   <input id="waktu" type="datetime-local" required value="${lokal}"><textarea id="tempat" placeholder="Tempat acara" required>${esc(u.tempat)}</textarea>
   <input id="maps" type="url" placeholder="Link Google Maps" value="${esc(u.maps)}">
@@ -113,7 +138,7 @@ async function admin(edit){
   <label>Hiasan (PNG transparan)<input id="hiasan" type="file" accept="image/*"></label>
   <label>QR code transfer<input id="qr" type="file" accept="image/*"></label><label>Musik (MP3)<input id="musik" type="file" accept="audio/*"></label>
   <label>Foto mempelai<input id="foto" type="file" accept="image/*"></label><label>Galeri (maks. 8)<input id="gal" type="file" accept="image/*" multiple></label>
-  <label><input id="pub" type="checkbox" ${u.published?'checked':''}> Terbitkan</label><button id="ok">Simpan undangan</button></form>
+  <label><input id="pub" type="checkbox" ${u.published?'checked':''}> Terbitkan</label><button id="ok">Simpan undangan</button></form></details>
   <input id="cari" placeholder="Cari nama atau slug"><div id="l"></div><button id="csv">Unduh RSVP (CSV)</button><button id="out">Keluar</button>`;
   list.forEach(x=>{const d=document.createElement('div');d.className='item';
     d.innerHTML=`<b>${esc(x.pria)} &amp; ${esc(x.wanita)}</b><br>${esc(x.slug)} (${x.published?'terbit':'draft'})
