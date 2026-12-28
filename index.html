@@ -255,6 +255,23 @@ body.adm::after{width:170px;height:170px;right:-95px;top:34%;background:linear-g
 /* login pas di tengah, tidak bisa digeser */
 html:has(.masuk),html:has(.masuk) body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
 body.adm>main:has(.masuk){box-sizing:border-box;height:100vh;height:100dvh;min-height:0;overflow:auto;overscroll-behavior:none;justify-content:safe center;padding-top:16px;padding-bottom:16px}
+#app .rv{transition-duration:var(--lama,.9s)}
+#app .rv{transition-property:opacity,transform,filter}
+#app[data-anim=blur] .rv{transform:none;filter:blur(var(--blur,12px))}#app[data-anim=blur] .rv.on{filter:none}
+.cover,.hero,.lembar{position:relative}.und .cover{position:fixed}
+.lp{position:absolute;z-index:12;line-height:1.3;text-align:center;touch-action:auto}.lp>*{display:block;width:100%;margin:0;border-radius:0;white-space:pre-wrap}
+.lp.goyang>*{animation:goyang 4s ease-in-out infinite alternate}.lp.naikturun>*{animation:naik 3s ease-in-out infinite alternate}
+.lp.denyut>*{animation:denyut 2s ease-in-out infinite alternate}.lp.putar>*{animation:muter 12s linear infinite}
+.lp.jatuh>*{animation:turun 6s linear infinite}.lp.muncul-blur>*{opacity:0}.lp.muncul-blur.lihat>*{animation:dariBlur 1.8s ease both}
+@keyframes denyut{to{scale:1.12}}@keyframes muter{to{rotate:360deg}}@keyframes turun{from{translate:0 -40px;opacity:0}20%{opacity:1}to{translate:20px 160px;opacity:0}}
+@keyframes dariBlur{from{opacity:0;filter:blur(14px)}to{opacity:1;filter:none}}
+html.edit,html.edit body{overflow:auto!important;height:auto!important}.edit body{padding-bottom:48vh}
+.edit .und .cover{position:relative;min-height:100vh}.edit .rv{opacity:1!important;transform:none!important;filter:none!important}
+.edit .dekor{opacity:1!important;translate:0 0!important;animation:none!important;pointer-events:auto!important}
+.edit #mus,.edit .debu{display:none}.edit .lp{touch-action:none}.edit .lp>*{pointer-events:none}.edit .pilihan{outline:2px dashed #ff3b6b}
+#panel{position:fixed;left:0;right:0;bottom:0;max-width:460px;margin:auto;max-height:45vh;overflow:auto;z-index:50;background:#fff;color:#17171c;padding:10px 14px;box-shadow:0 -6px 24px #0004;font-size:.85rem;text-align:left}
+#panel button,#panel select,#panel input,#panel textarea{width:auto;padding:8px 10px;margin:4px 4px 4px 0;font-size:.85rem}
+#panel input[type=range],#panel textarea{width:100%}#panel input[type=color]{width:48px;height:36px;padding:2px}
 </style></head><body><main id="app"><div class="putar" role="status" aria-label="Memuat"></div></main><script>if(new URLSearchParams(location.search).has('w')||location.search.includes('pratinjau'))document.body.className='tunggu';else document.body.className='adm'</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -304,10 +321,97 @@ const putar=(n,el)=>Array.from({length:n},(_,i)=>el(i)).join('');
 const DAUN=(c)=>svg(`<path d="M2 98Q35 70 80 20" fill="none" stroke="${c}" stroke-width="1.5"/>`+putar(6,i=>{const x=14+i*12,y=87-i*12.5;return `<g transform="translate(${x} ${y})" fill="${c}" opacity="${.95-i*.05}"><path d="M0 0Q-4-20 6-26Q14-14 0 0Z"/><path d="M0 0Q20-4 26 6Q14 14 0 0Z"/></g>`}));
 const MEKAR=(c)=>svg(putar(6,i=>`<ellipse cx="50" cy="28" rx="16" ry="23" fill="${c}" opacity=".9" transform="rotate(${i*60} 50 50)"/>`)+putar(6,i=>`<ellipse cx="50" cy="37" rx="9" ry="14" fill="#fff" opacity=".3" transform="rotate(${i*60+30} 50 50)"/>`)+'<circle cx="50" cy="50" r="9" fill="#d9b06a"/>');
 
-const GAYA={letak:'bawah',bingkai:'kapsul',anim:'zoom',buka:'naik',goyang:'hidup',bunga:100,titik:60};
-const PILIHAN=[['letak','Letak sampul',['bawah','tengah','atas']],['bingkai','Bentuk bingkai',['kapsul','bulat','gapura']],['anim','Animasi isi',['zoom','naik','geser','pudar','tanpa']],['buka','Animasi buka sampul',['naik','pudar','zoom','samping']],['goyang','Bunga bergoyang',['hidup','mati']]];
-const GESER=[['bunga','Opasitas bunga'],['titik','Opasitas titik jatuh']];
+const GAYA={letak:'bawah',bingkai:'kapsul',anim:'zoom',buka:'naik',goyang:'hidup',bunga:100,titik:60,blur:40,lama:30};
+const PILIHAN=[['letak','Letak sampul',['bawah','tengah','atas']],['bingkai','Bentuk bingkai',['kapsul','bulat','gapura']],['anim','Animasi isi',['zoom','naik','geser','pudar','blur','tanpa']],['buka','Animasi buka sampul',['naik','pudar','zoom','samping']],['goyang','Bunga bergoyang',['hidup','mati']]];
+const GESER=[['bunga','Opasitas bunga'],['titik','Opasitas titik jatuh'],['blur','Tingkat blur (animasi blur)'],['lama','Lama animasi muncul']];
 
+/* Editor desain */
+const ambilED=g=>structuredClone({lapis:g?.lapis||[],buang:g?.buang||[],teks:g?.teks||{},bagian:g?.bagian||{urut:[],sembunyi:[],warna:{}}});
+const FONT=['','Great Vibes','Playball','Cormorant Garamond','Delius','Manrope','Oxanium','Plus Jakarta Sans'];
+const NAMA={sampul:'Sampul',hero:'Foto utama',tanggal:'Tanggal',mempelai:'Mempelai',acara:'Acara',hadiah:'Kutipan & amplop',galeri:'Galeri',rsvp:'RSVP',penutup:'Penutup'};
+function terapkan(g,u){
+  const edit=q.has('pratinjau')&&q.has('edit'),E=edit?parent.ED:ambilED(g),root=document.documentElement;
+  root.style.setProperty('--blur',g.blur*.3+'px');root.style.setProperty('--lama',Math.max(.2,g.lama*.03)+'s');
+  const sek={sampul:app.querySelector('.cover'),hero:app.querySelector('.hero')};
+  app.querySelectorAll('.lembar').forEach(e=>{const k=e.matches('.rsvp')?'rsvp':e.matches('.penutup')?'penutup':e.matches('.tetap')?'hadiah':e.querySelector('.cd')?'tanggal':e.querySelector('.nama')?'mempelai':e.querySelector('.acara')?'acara':'galeri';sek[k]=e});
+  const teks={};
+  for(const [s,el] of Object.entries(sek)){el.dataset.sek=s;
+    el.querySelectorAll(':scope>.dekor').forEach(d=>d.dataset.k=s+'|'+d.className.replace(/ rv| on/g,''));
+    el.querySelectorAll(':scope>h1,:scope>h2,:scope>p').forEach((t,i)=>{t.dataset.t=s+'|'+i;teks[s+'|'+i]=t})}
+  const awal=new Map(Object.values(teks).map(t=>[t,[t.innerHTML,t.style.cssText]]));
+  const lihat=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&e.target.classList.add('lihat')));
+  const lebar=()=>Math.min(innerWidth,460);
+  let pilih=null;
+  const urutan=()=>{const dasar=Object.keys(sek).filter(k=>k!=='sampul'),u=E.bagian.urut.filter(k=>dasar.includes(k));return u.concat(dasar.filter(k=>!u.includes(k)))};
+  function gambar(){
+    app.querySelectorAll('.lp').forEach(e=>e.remove());
+    urutan().forEach(k=>app.append(sek[k]));
+    for(const [k,el] of Object.entries(sek)){const h=E.bagian.sembunyi.includes(k);el.hidden=h&&!edit;el.style.opacity=h?.35:'';el.style.background=E.bagian.warna[k]||''}
+    app.querySelectorAll('.dekor').forEach(d=>d.hidden=E.buang.includes(d.dataset.k));
+    for(const [k,t] of Object.entries(teks)){const [h,c]=awal.get(t),o=E.teks[k];t.innerHTML=h;t.style.cssText=c;if(!o)continue;
+      if(o.isi!=null){t.textContent=o.isi;t.style.whiteSpace='pre-wrap'}
+      if(o.warna)t.style.color=o.warna;if(o.font)t.style.fontFamily=`'${o.font}'`;if(o.ukuran)t.style.fontSize=o.ukuran+'px';if(o.r)t.style.rotate=o.r+'deg'}
+    E.lapis.forEach((x,i)=>{const el=sek[x.s];if(!el)return;const d=document.createElement('div'),c=document.createElement(x.src?'img':'div');
+      d.className='lp '+x.a;d.dataset.i=i;
+      Object.assign(d.style,{left:x.x+'%',top:x.y+'%',width:x.w+'%',transform:`translate(-50%,-50%) rotate(${x.r}deg)`,opacity:x.o/100,filter:x.b?`blur(${x.b}px)`:'',zIndex:x.belakang?0:12});
+      if(x.src){c.src=x.src;c.alt=''}else{c.textContent=x.isi;Object.assign(c.style,{color:x.warna,fontFamily:x.font?`'${x.font}'`:'',fontSize:x.ukuran*lebar()/360+'px'})}
+      if(edit&&pilih?.i===i)d.classList.add('pilihan');
+      d.append(c);el.append(d);lihat.observe(d)});
+  }
+  gambar();
+  if(!edit)return;
+  root.classList.add('edit');
+  const panel=document.createElement('div');panel.id='panel';document.body.append(panel);
+  const h=(tag,isi,attr={})=>{const e=Object.assign(document.createElement(tag),attr);if(isi)e.textContent=isi;panel.append(e);return e};
+  const tombol=(n,f)=>h('button',n,{type:'button',onclick:f});
+  const geser=(n,o,k,min,max,def)=>{h('div',n);h('input','',{type:'range',min,max,value:o[k]??def,oninput:e=>{o[k]=+e.target.value;gambar()}})};
+  const opsi=(n,o,k,list)=>{h('span',n+' ');const s=h('select','',{onchange:e=>{o[k]=e.target.value;gambar()}});list.forEach(v=>s.add(new Option(v||'bawaan',v,false,v===(o[k]||''))))};
+  const warna=(n,o,k)=>{h('span',n+' ');h('input','',{type:'color',value:o[k]||'#e2c48f',oninput:e=>{o[k]=e.target.value;gambar()}})};
+  const isian=(o,v)=>h('textarea','',{value:o.isi??v,oninput:e=>{o.isi=e.target.value;gambar()}});
+  const sekarang=()=>Object.values(sek).find(e=>{const r=e.getBoundingClientRect();return r.bottom>innerHeight*.3&&!e.hidden})?.dataset.sek||'penutup';
+  const baru=x=>{E.lapis.push({s:sekarang(),x:50,y:35,w:30,r:0,o:100,b:0,a:'',...x});pilih={i:E.lapis.length-1};gambar();menu()};
+  function menu(){
+    panel.innerHTML='';
+    tombol('Selesai',()=>parent.tutupEditor());
+    tombol('+ Bunga',()=>baru({src:MEKAR('#c9798f')}));
+    tombol('+ Daun',()=>baru({src:DAUN('#b8975a')}));
+    tombol('+ Teks',()=>baru({isi:'Save the Date',w:80,ukuran:28,warna:'#a8864a',font:'Great Vibes'}));
+    const unggah=cb=>{const f=h('input','',{type:'file',accept:'image/*'});f.onchange=async()=>{try{pesan('Mengunggah…');cb(await parent.unggah(f.files[0]))}catch(e){pesan(e.message)}}};
+    h('div','Tambah gambar sendiri:');unggah(src=>baru({src}));
+    if(!pilih){h('p','Ketuk bunga, teks, atau bagian untuk mengubahnya.');return}
+    if(pilih.i!=null){const x=E.lapis[pilih.i];
+      if(!x.src){isian(x,'');geser('Ukuran huruf',x,'ukuran',10,90);warna('Warna',x,'warna');opsi('Font',x,'font',FONT)}
+      else{h('div','Ganti gambar:');unggah(src=>{x.src=src;gambar()})}
+      geser('Lebar',x,'w',5,100);geser('Putar (derajat)',x,'r',-180,180);geser('Opasitas',x,'o',0,100);geser('Blur',x,'b',0,20);
+      opsi('Animasi',x,'a',['','goyang','naikturun','denyut','putar','jatuh','muncul-blur']);
+      tombol('Putar 0°',()=>{x.r=0;gambar();menu()});
+      tombol('Duplikat',()=>baru({...x,x:x.x+8,y:x.y+4}));
+      tombol('Depan/belakang',()=>{x.belakang=!x.belakang;gambar()});
+      tombol('Hapus',()=>{E.lapis.splice(pilih.i,1);pilih=null;gambar();menu()})}
+    else if(pilih.t){const o=E.teks[pilih.t]||={},t=teks[pilih.t];
+      isian(o,t.innerText);geser('Ukuran huruf',o,'ukuran',10,80,Math.round(parseFloat(getComputedStyle(t).fontSize)));geser('Putar (derajat)',o,'r',-30,30,0);warna('Warna',o,'warna');opsi('Font',o,'font',FONT);
+      tombol('Kembalikan asli',()=>{delete E.teks[pilih.t];gambar();menu()})}
+    else{const k=pilih.s,B=E.bagian;h('p','Bagian: '+NAMA[k]);warna('Latar',B.warna,k);
+      tombol('Warna asli',()=>{delete B.warna[k];gambar();menu()});
+      if(k!=='sampul'){
+        tombol(B.sembunyi.includes(k)?'Tampilkan':'Sembunyikan',()=>{B.sembunyi=B.sembunyi.includes(k)?B.sembunyi.filter(v=>v!==k):[...B.sembunyi,k];gambar();menu()});
+        for(const [n,a] of [['Naikkan',-1],['Turunkan',1]])tombol(n,()=>{const u=urutan(),i=u.indexOf(k),j=i+a;if(j<0||j>=u.length)return;[u[i],u[j]]=[u[j],u[i]];B.urut=u;gambar();sek[k].scrollIntoView()})}
+      if(E.buang.some(b=>b.startsWith(k+'|')))tombol('Kembalikan hiasan bawaan',()=>{E.buang=E.buang.filter(b=>!b.startsWith(k+'|'));gambar()})}
+  }
+  let seret=null;
+  addEventListener('click',e=>{const t=e.target;if(panel.contains(t)||t.closest('dialog'))return;e.preventDefault();e.stopPropagation();
+    if(t.closest('.lp'))return;
+    const el=t.closest('[data-sek]');if(!el)return;
+    if(t.matches('.dekor')){const r=t.getBoundingClientRect(),p=el.getBoundingClientRect();E.buang.push(t.dataset.k);
+      return baru({s:el.dataset.sek,src:t.getAttribute('src'),x:(r.left+r.width/2-p.left)/p.width*100,y:(r.top+r.height/2-p.top)/p.height*100,w:t.offsetWidth/p.width*100})}
+    const tx=t.closest('[data-t]');pilih=tx?{t:tx.dataset.t}:{s:el.dataset.sek};gambar();menu()},true);
+  addEventListener('pointerdown',e=>{const d=e.target.closest('.lp');if(!d)return;const i=+d.dataset.i,x=E.lapis[i];
+    pilih={i};menu();app.querySelectorAll('.pilihan').forEach(n=>n.classList.remove('pilihan'));d.classList.add('pilihan');seret={d,x,px:e.clientX,py:e.clientY,ax:x.x,ay:x.y,p:d.parentElement.getBoundingClientRect()}});
+  addEventListener('pointermove',e=>{if(!seret)return;const {d,x,px,py,ax,ay,p}=seret;
+    x.x=Math.min(100,Math.max(0,ax+(e.clientX-px)/p.width*100));x.y=Math.min(100,Math.max(0,ay+(e.clientY-py)/p.height*100));d.style.left=x.x+'%';d.style.top=x.y+'%'});
+  addEventListener('pointerup',()=>seret=null);addEventListener('pointercancel',()=>seret=null);
+  menu();
+}
 async function undangan(slug){
   const u=q.has('pratinjau')?parent.DRAF:(await db.rpc('undangan_slug',{s:slug})).data?.[0];
   if(!u)return app.textContent='Undangan tidak ditemukan atau masa aktifnya sudah berakhir.';
@@ -347,6 +451,7 @@ async function undangan(slug){
   isi.forEach((e,i)=>{e.classList.add('rv');e.style.transitionDelay=i%4*.12+'s'});
   const bunga=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&e.target.classList.add('muncul')));
   setTimeout(()=>$('cv')?.classList.add('muncul'),100);
+  terapkan(g,u);
   const au=$('au');
   $('buka').onclick=()=>{const c=$('cv');scrollTo(0,0);au?.play();c.classList.add('pergi');app.classList.add('buka');setTimeout(()=>c.remove(),900);
     setTimeout(()=>{isi.forEach(e=>io.observe(e));app.querySelectorAll('.hero,.lembar.gelap').forEach(e=>bunga.observe(e))},500)};
@@ -488,7 +593,7 @@ async function admin(edit,tab){
       return [2,3].map(n=>{const r=h.rek?.[n-2]||{};return blok('r'+n,'Rekening '+n,'Rekening '+n,isian('bank'+n,'Bank atau e-wallet',r.bank)+isian('norek'+n,'Nomor rekening',r.norek)+isian('an'+n,'Nama pemilik',r.an),r.bank||r.norek||r.an)}).join('')
         +blok('alamat','Alamat kado','Alamat kado',isian('kn','Nama penerima',k.nama)+isian('khp','No. HP penerima',k.hp)+isian('kal','Alamat',k.alamat),k.nama||k.hp||k.alamat)
         +blok('qr','QR','QR transfer',(u.qr?'<small>QR sudah tersimpan. Pilih file hanya untuk mengganti.</small>':'')+U('qr','QR code transfer'),u.qr,!u.qr)})()}<label>Aktif sampai (kosong = selamanya)<input id="aktif" type="date" value="${esc(u.aktif_sampai)}"></label><label><input id="lunas" type="checkbox" ${u.lunas?'checked':''}> Sudah lunas</label><label><input id="pub" type="checkbox" ${u.published?'checked':''}> Terbitkan</label></fieldset>
-    <fieldset><iframe id="pv" title="Preview undangan"></iframe><button type="button" id="ulang" class="soft">Putar ulang preview</button>
+    <fieldset><iframe id="pv" title="Preview undangan"></iframe><button type="button" id="desain">Buka editor desain</button><button type="button" id="ulang" class="soft">Putar ulang preview</button>
     ${PILIHAN.map(([k,l,o])=>`<label>${l}<select id="g_${k}">${o.map(v=>`<option ${({...GAYA,...u.gaya})[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}
     ${GESER.map(([k,l])=>`<label>${l}<input id="g_${k}" type="range" min="0" max="100" value="${Number(({...GAYA,...u.gaya})[k])}"></label>`).join('')}
     <label>Template undangan<select id="tg"></select></label><button type="button" id="stg" class="soft">Simpan sebagai template undangan</button><button type="button" id="htg" class="soft">Hapus template terpilih</button></fieldset>
@@ -534,7 +639,7 @@ async function admin(edit,tab){
         admin(isi,'form')};
       buang.onclick=async()=>{if(!await tanya('Hapus data client ini?','Hapus'))return;const {error}=await db.from('pengajuan').delete().eq('id',x.id);error?pesan(error.message):d.remove()};
       $('masuk').append(d)}});
-  const bacaGaya=()=>Object.fromEntries([...PILIHAN.map(([k])=>[k,$('g_'+k).value]),...GESER.map(([k])=>[k,+$('g_'+k).value])]);
+  const bacaGaya=()=>Object.fromEntries([...PILIHAN.map(([k])=>[k,$('g_'+k).value]),...GESER.map(([k])=>[k,+$('g_'+k).value])].concat(Object.entries(structuredClone(window.ED))));
   app.querySelectorAll('[data-buka]').forEach(t=>t.onclick=()=>{t.hidden=true;app.querySelector(`[data-blok="${t.dataset.buka}"]`).hidden=false});
   app.querySelectorAll('[data-tutup]').forEach(t=>t.onclick=()=>{const k=t.dataset.tutup,d=app.querySelector(`[data-blok="${k}"]`);d.querySelectorAll('input').forEach(e=>e.value='');d.hidden=true;app.querySelector(`[data-buka="${k}"]`).hidden=false});
   const bacaResepsi=()=>({waktu:$('rw').value,tempat:$('rt').value,maps:$('rm').value});
@@ -550,12 +655,17 @@ async function admin(edit,tab){
   let tunda;const jadwal=()=>{clearTimeout(tunda);tunda=setTimeout(pratinjau,500)};
   sets[4].addEventListener('change',e=>{if(e.target.id!=='tg')jadwal()});
   $('ulang').onclick=pratinjau;
+  window.ED=ambilED(u.gaya);window.unggah=upload;
+  $('desain').onclick=()=>{pratinjau();const f=document.createElement('iframe');f.id='edf';f.src=$('pv').src+'&edit=1';
+    f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99;background:#fff';document.body.append(f);
+    window.tutupEditor=()=>{f.remove();pratinjau()}};
   app.querySelector('[data-s="4"]').addEventListener('click',pratinjau);
   let daftar=[],namaTpl=u.gaya?.tpl||'';
   const isiTg=async(pilih='')=>{const {data,error}=await db.from('template_undangan').select().order('nama');daftar=data||[];
     $('tg').innerHTML=`<option value="">${error?'Jalankan semua.sql dulu':'Pilih template'}</option>`+daftar.map(t=>`<option ${t.nama===pilih?'selected':''}>${esc(t.nama)}</option>`).join('')};
   const terpilih=()=>daftar.find(t=>t.nama===$('tg').value);
   $('tg').onchange=()=>{namaTpl=$('tg').value;const t=terpilih();if(!t)return;const {gaya,kutipan,hiasan,musik}=t.isi;
+    window.ED=ambilED(gaya);
     for(const k in gaya)if($('g_'+k))$('g_'+k).value=gaya[k];
     if(kutipan)$('kutipan').value=kutipan;
     if(hiasan){u.hiasan=hiasan;pakai.hiasan=hiasan;$('hiasan').value=''}
