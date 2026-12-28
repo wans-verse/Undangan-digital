@@ -50,6 +50,20 @@ input[type=file]{border-style:dashed;font-size:.85rem}
 .adm .item button{width:auto;padding:9px 14px;margin:8px 6px 0 0;font-size:.85rem}
 .adm .item button:nth-of-type(3){background:#fdeaea;color:#a32626}
 .adm .item details{margin-top:12px}.adm .item summary{background:none;padding:4px 0;text-align:left}
+[hidden]{display:none!important}
+.adm{background:#f3f3f7}.adm main{background:#f3f3f7;padding:24px 18px 100px;color:#17171c}
+.adm header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.adm header h2{margin:0}.adm small{display:block;color:#8a8a96}
+.ava,.kepala i{width:48px;height:48px;border-radius:50%;background:#17171c;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;flex:none}
+.kepala{display:flex;gap:12px;align-items:center}.kepala i{border-radius:16px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tiles div{color:#fff;border-radius:18px;padding:18px;font-weight:600;box-shadow:0 10px 24px #0002}.tiles b{display:block;font-size:2rem;margin-top:12px}
+.adm button.soft{background:#fff;color:#17171c;box-shadow:0 8px 24px #0000000d;margin-top:16px}
+.adm input,.adm textarea{background:#f7f7fa;border-color:transparent;font-weight:400}.adm #cari{background:#fff}
+.adm fieldset{border:0;padding:0;margin:0}.adm form label{display:block;margin:0 0 8px}
+.steps{display:flex;gap:6px}.adm .steps button{background:#fff;color:#8a8a96;padding:10px 0;font-size:.8rem}.adm .steps button.on{background:#17171c;color:#fff}
+.adm progress{width:100%;height:5px;margin-top:14px;accent-color:#86bf4f}
+.aksi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.adm .item .aksi button{width:100%;margin:0;background:#f3f3f7;color:#17171c}.adm .item .aksi .hapus{background:#fdeaea;color:#c22f40}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:460px;margin:auto;display:flex;background:#fff;box-shadow:0 -6px 24px #00000012;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.adm nav button{background:none;color:#17171c;font-size:.72rem;margin:0;padding:6px}.adm nav b{display:block;font-size:1.4rem;line-height:1.3}.adm nav button.on{color:#e4485a}
 </style></head><body><main id="app">Memuat…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -103,7 +117,14 @@ async function rekap(kode){
   app.innerHTML=`<h2>Rekap tamu</h2><h1>${esc(data.pria)} &amp; ${esc(data.wanita)}</h1>
   <p>${r.length} konfirmasi: ${r.filter(x=>x.hadir).length} hadir, ${r.filter(x=>!x.hadir).length} tidak hadir</p>
   ${r.map(x=>`<div class="item"><b>${esc(x.nama)}</b> (${x.hadir?'hadir':'tidak hadir'})<br>${esc(x.pesan)}</div>`).join('')||'<p>Belum ada konfirmasi.</p>'}
-  <button id="ulang">Muat ulang</button>`;
+  <button id="ulang">Muat ulang</button>
+  <h2>Kirim undangan</h2><textarea id="tamu" rows="5" placeholder="Nama tamu, satu per baris"></textarea><button id="buat">Buat daftar kirim</button><div id="kirim"></div>`;
+  try{$('tamu').value=localStorage.getItem(kode)||''}catch{}
+  $('buat').onclick=()=>{try{localStorage.setItem(kode,$('tamu').value)}catch{}
+    $('kirim').innerHTML=$('tamu').value.split('\n').map(n=>n.trim()).filter(Boolean).map(n=>{
+      const link=location.origin+location.pathname+'?w='+data.slug+'&to='+encodeURIComponent(n);
+      const pesan=`Kepada Yth. ${n},\n\nTanpa mengurangi rasa hormat, kami mengundang Anda ke pernikahan ${data.pria} & ${data.wanita}.\n\nInfo lengkap:\n${link}\n\nTerima kasih.`;
+      return `<div class="item"><b>${esc(n)}</b><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(pesan)}">Kirim WhatsApp</a></div>`}).join('')};
   $('ulang').onclick=()=>rekap(kode);
 }
 
@@ -120,54 +141,67 @@ async function upload(file){
   return db.storage.from('wedding-assets').getPublicUrl(path).data.publicUrl;
 }
 
-async function admin(edit){
-  if(!(await db.auth.getSession()).data.session)return login();
+async function admin(edit,tab){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session)return login();
   const {data:list,error}=await db.from('invitations').select('*,rsvps(*)').order('id',{ascending:false});
   if(error)return app.textContent=error.message;
   document.body.className='adm';
-  const u=edit||{};
+  const u=edit||{},rs=list.flatMap(x=>x.rsvps),nm=session.user.email.split('@')[0];
   const lokal=u.waktu?new Date(new Date(u.waktu)-new Date(u.waktu).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
-  const rs=list.flatMap(x=>x.rsvps);
-  app.innerHTML=`<h2>Dashboard</h2><div class="stat">${[['Undangan',list.length],['Terbit',list.filter(x=>x.published).length],['RSVP',rs.length],['Hadir',rs.filter(r=>r.hadir).length]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join('')}</div>
-  <details id="baru" ${u.id?'open':''}><summary>${u.id?'Edit undangan':'+ Buat undangan baru'}</summary><form id="f"><input id="slug" placeholder="Slug, contoh: andi-sinta" pattern="[a-z0-9\\-]+" required value="${esc(u.slug)}">
-  <input id="pria" placeholder="Nama pria" required value="${esc(u.pria)}"><input id="wanita" placeholder="Nama wanita" required value="${esc(u.wanita)}">
-  <input id="waktu" type="datetime-local" required value="${lokal}"><textarea id="tempat" placeholder="Tempat acara" required>${esc(u.tempat)}</textarea>
-  <input id="maps" type="url" placeholder="Link Google Maps" value="${esc(u.maps)}">
-  <input id="rek" placeholder="Rekening, contoh: BCA 1234567890 a.n. Irawan" value="${esc(u.rekening)}">
-  <textarea id="lengkap_wanita" placeholder="Nama lengkap wanita">${esc(u.lengkap_wanita)}</textarea><textarea id="ortu_wanita" placeholder="Orang tua wanita, contoh: Putri dari Bapak A dan Ibu B">${esc(u.ortu_wanita)}</textarea><textarea id="lengkap_pria" placeholder="Nama lengkap pria">${esc(u.lengkap_pria)}</textarea><textarea id="ortu_pria" placeholder="Orang tua pria">${esc(u.ortu_pria)}</textarea><textarea id="resepsi" placeholder="Resepsi: hari, jam, tempat">${esc(u.resepsi)}</textarea><textarea id="kutipan" placeholder="Kutipan atau ayat">${esc(u.kutipan)}</textarea>
-  <label>Hiasan (PNG transparan)<input id="hiasan" type="file" accept="image/*"></label>
-  <label>QR code transfer<input id="qr" type="file" accept="image/*"></label><label>Musik (MP3)<input id="musik" type="file" accept="audio/*"></label>
-  <label>Foto mempelai<input id="foto" type="file" accept="image/*"></label><label>Galeri (maks. 8)<input id="gal" type="file" accept="image/*" multiple></label>
-  <label><input id="pub" type="checkbox" ${u.published?'checked':''}> Terbitkan</label><button id="ok">Simpan undangan</button></form></details>
-  <input id="cari" placeholder="Cari nama atau slug"><div id="l"></div><button id="csv">Unduh RSVP (CSV)</button><button id="out">Keluar</button>`;
-  list.forEach(x=>{const d=document.createElement('div');d.className='item';
-    d.innerHTML=`<b>${esc(x.pria)} &amp; ${esc(x.wanita)}</b><br>${esc(x.slug)} (${x.published?'terbit':'draft'})
-    <button>Edit</button><button>Salin link</button><button>Hapus</button><button class="rk">Link rekap client</button><details><summary>RSVP (${x.rsvps.length})</summary>${x.rsvps.map(r=>`<p>${esc(r.nama)}: ${r.hadir?'hadir':'tidak hadir'}<br>${esc(r.pesan)}</p>`).join('')}</details>`;
-    const [a,b,c]=d.querySelectorAll('button');
-    a.onclick=()=>{admin(x);scrollTo(0,0)};
+  const F=(id,l,a='')=>`<label>${l}<input id="${id}" value="${esc(u[id])}" ${a}></label>`;
+  const T=(id,l,a='')=>`<label>${l}<textarea id="${id}" rows="2" ${a}>${esc(u[id])}</textarea></label>`;
+  const U=(id,l,a='accept="image/*"')=>`<label>${l}<input id="${id}" type="file" ${a}></label>`;
+  const steps=['Mempelai','Acara','Media','Hadiah'];
+  app.innerHTML=`<header><div><small>Selamat datang</small><h2>${esc(nm)}</h2></div><i class="ava">${esc(nm[0].toUpperCase())}</i></header>
+  <div data-v="home"><div class="tiles">${[['Undangan',list.length,'#86bf4f'],['Draft',list.filter(x=>!x.published).length,'#f4b93e'],['Tamu hadir',rs.filter(r=>r.hadir).length,'#4a90e2'],['Tidak hadir',rs.filter(r=>!r.hadir).length,'#e4485a']].map(([l,v,c])=>`<div style="background:${c}">${l}<b>${v}</b></div>`).join('')}</div>
+    <button id="csv" class="soft">Unduh semua konfirmasi (CSV)</button></div>
+  <div data-v="list"><input id="cari" placeholder="Cari nama atau slug"><div id="l"></div></div>
+  <div data-v="form"><div class="steps">${steps.map((n,i)=>`<button type="button" data-s="${i}">${n}</button>`).join('')}</div>
+  <form id="f" class="kartu">
+    <fieldset>${F('slug','Alamat link (slug)','required pattern="[a-z0-9\\-]+" placeholder="andi-sinta"')}${F('pria','Panggilan pria','required')}${F('lengkap_pria','Nama lengkap pria')}${T('ortu_pria','Orang tua pria')}${F('wanita','Panggilan wanita','required')}${F('lengkap_wanita','Nama lengkap wanita')}${T('ortu_wanita','Orang tua wanita')}</fieldset>
+    <fieldset><label>Waktu akad<input id="waktu" type="datetime-local" required value="${lokal}"></label>${T('tempat','Tempat akad','required')}${T('resepsi','Resepsi: hari, jam, tempat')}${F('maps','Link Google Maps','type="url"')}${T('kutipan','Kutipan atau ayat')}</fieldset>
+    <fieldset>${U('foto','Foto mempelai')}${U('gal','Galeri (maks. 8)','accept="image/*" multiple')}${U('hiasan','Hiasan PNG transparan')}${U('musik','Musik MP3','accept="audio/*"')}</fieldset>
+    <fieldset>${F('rekening','Rekening dan nama pemilik')}${U('qr','QR code transfer')}<label><input id="pub" type="checkbox" ${u.published?'checked':''}> Terbitkan</label></fieldset>
+    <button id="ok">Simpan undangan</button></form></div>
+  <nav>${[['home','⌂','Beranda'],['list','☰','Undangan'],['form','＋','Buat'],['out','⎋','Keluar']].map(([v,i,l])=>`<button type="button" data-t="${v}"><b>${i}</b>${l}</button>`).join('')}</nav>`;
+  const lihat=v=>{app.querySelectorAll('[data-v]').forEach(e=>e.hidden=e.dataset.v!==v);app.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===v));scrollTo(0,0)};
+  const sets=[...app.querySelectorAll('fieldset')],langkah=i=>{sets.forEach((e,n)=>e.hidden=n!==i);app.querySelectorAll('[data-s]').forEach((b,n)=>b.classList.toggle('on',n===i))};
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>langkah(+b.dataset.s));
+  $('f').addEventListener('invalid',e=>langkah(sets.indexOf(e.target.closest('fieldset'))),true);
+  app.querySelectorAll('nav button').forEach(b=>b.onclick=async()=>{const v=b.dataset.t;
+    if(v==='out'){if(confirm('Keluar dari akun?')){await db.auth.signOut();login()}}
+    else if(v==='form'&&u.id)admin(null,'form');else lihat(v)});
+  list.forEach((x,i)=>{const d=document.createElement('div');d.className='item';
+    const h=x.rsvps.filter(r=>r.hadir).length,n=x.rsvps.length;
+    d.innerHTML=`<div class="kepala"><i style="background:${['#4a90e2','#86bf4f','#e4485a','#f4b93e'][i%4]}">${esc(x.pria[0]+x.wanita[0])}</i><div><b>${esc(x.pria)} &amp; ${esc(x.wanita)}</b><small>${esc(x.slug)} · ${x.published?'Terbit':'Draft'}</small></div></div>
+    <progress max="${n||1}" value="${h}"></progress><details><summary>${h} hadir, ${n-h} tidak hadir</summary>${x.rsvps.map(r=>`<p>${esc(r.nama)}: ${r.hadir?'hadir':'tidak hadir'}<br>${esc(r.pesan)}</p>`).join('')}</details>
+    <div class="aksi"><button>Edit</button><button>Salin link</button><button>Rekap client</button><button class="hapus">Hapus</button></div>`;
+    const [a,b,c,z]=d.querySelectorAll('button');
+    a.onclick=()=>admin(x,'form');
     b.onclick=()=>prompt('Salin link ini:',location.origin+location.pathname+'?w='+x.slug);
-    c.onclick=async()=>{if(!confirm('Hapus undangan ini beserta RSVP-nya?'))return;const {error}=await db.from('invitations').delete().eq('id',x.id);error?alert(error.message):admin()};
-    d.querySelector('.rk').onclick=async()=>{
-      let {data,error}=await db.from('rekap_kode').select('kode').eq('invitation_id',x.id).maybeSingle();
+    c.onclick=async()=>{let {data,error}=await db.from('rekap_kode').select('kode').eq('invitation_id',x.id).maybeSingle();
       if(!data&&!error)({data,error}=await db.from('rekap_kode').insert({invitation_id:x.id}).select('kode').single());
       error?alert(error.message):prompt('Kirim link ini HANYA ke client:',location.origin+location.pathname+'?rekap='+data.kode)};
-    $('l').append(d);});
-  $('cari').oninput=e=>[...$('l').children].forEach(d=>d.hidden=!d.firstChild.textContent.concat(d.childNodes[2].textContent).toLowerCase().includes(e.target.value.toLowerCase()));
-  $('f').onsubmit=async e=>{e.preventDefault();$('ok').disabled=true;
+    z.onclick=async()=>{if(!confirm('Hapus undangan ini beserta konfirmasinya?'))return;const {error}=await db.from('invitations').delete().eq('id',x.id);error?alert(error.message):admin(null,'list')};
+    d.dataset.q=(x.pria+' '+x.wanita+' '+x.slug).toLowerCase();$('l').append(d)});
+  if(!list.length)$('l').innerHTML='<p>Belum ada undangan. Tekan Buat di menu bawah.</p>';
+  $('cari').oninput=e=>[...$('l').children].forEach(d=>d.hidden=!d.dataset.q?.includes(e.target.value.toLowerCase()));
+  $('f').onsubmit=async e=>{e.preventDefault();$('ok').disabled=true;$('ok').textContent='Menyimpan…';
     try{
       if($('gal').files.length>8)throw new Error('Galeri maksimal 8 foto');
-      const row={slug:$('slug').value,pria:$('pria').value,wanita:$('wanita').value,waktu:new Date($('waktu').value).toISOString(),tempat:$('tempat').value,published:$('pub').checked,maps:$('maps').value,rekening:$('rek').value,lengkap_wanita:$('lengkap_wanita').value,ortu_wanita:$('ortu_wanita').value,lengkap_pria:$('lengkap_pria').value,ortu_pria:$('ortu_pria').value,resepsi:$('resepsi').value,kutipan:$('kutipan').value};
-      for(const k of ['qr','musik','hiasan'])if($(k).files[0])row[k]=await upload($(k).files[0]);
-      if($('foto').files[0])row.foto=await upload($('foto').files[0]);
+      const row={waktu:new Date($('waktu').value).toISOString(),published:$('pub').checked};
+      for(const k of ['slug','pria','wanita','tempat','maps','rekening','lengkap_pria','lengkap_wanita','ortu_pria','ortu_wanita','resepsi','kutipan'])row[k]=$(k).value;
+      for(const k of ['foto','qr','musik','hiasan'])if($(k).files[0])row[k]=await upload($(k).files[0]);
       if($('gal').files.length)row.galeri=await Promise.all([...$('gal').files].map(upload));
       const t=db.from('invitations');
       const {error}=u.id?await t.update(row).eq('id',u.id):await t.insert(row);
-      if(error)throw error;admin();
-    }catch(err){alert(err.message);$('ok').disabled=false}};
+      if(error)throw error;admin(null,'list');
+    }catch(err){alert(err.message);$('ok').disabled=false;$('ok').textContent='Simpan undangan'}};
   $('csv').onclick=()=>{const c=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
     const rows=[['undangan','nama','hadir','pesan'],...list.flatMap(x=>x.rsvps.map(r=>[x.slug,r.nama,r.hadir?'ya':'tidak',r.pesan]))];
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(c).join(',')).join('\n')],{type:'text/csv'}));a.download='rsvp.csv';a.click();};
-  $('out').onclick=async()=>{await db.auth.signOut();login()};
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(c).join(',')).join('\n')],{type:'text/csv'}));a.download='rsvp.csv';a.click()};
+  langkah(0);lihat(tab||'home');
 }
 
 if(URL_SB.includes('PROJECT'+'-ID'))app.textContent='Isi URL_SB dan KEY_SB di file index.html dulu.';
