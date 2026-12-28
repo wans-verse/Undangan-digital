@@ -55,6 +55,17 @@ async function undangan(slug){
     if(error)alert('Gagal mengirim: '+error.message);else $('f').textContent='Terima kasih, konfirmasi terkirim.';};
 }
 
+async function rekap(kode){
+  const {data,error}=await db.rpc('rekap',{k:kode});
+  if(error||!data)return app.textContent='Rekap tidak ditemukan.';
+  const r=data.rsvps;
+  app.innerHTML=`<h2>Rekap tamu</h2><h1>${esc(data.pria)} &amp; ${esc(data.wanita)}</h1>
+  <p>${r.length} konfirmasi: ${r.filter(x=>x.hadir).length} hadir, ${r.filter(x=>!x.hadir).length} tidak hadir</p>
+  ${r.map(x=>`<div class="item"><b>${esc(x.nama)}</b> (${x.hadir?'hadir':'tidak hadir'})<br>${esc(x.pesan)}</div>`).join('')||'<p>Belum ada konfirmasi.</p>'}
+  <button id="ulang">Muat ulang</button>`;
+  $('ulang').onclick=()=>rekap(kode);
+}
+
 function login(){
   app.innerHTML='<h2>Masuk admin</h2><form id="f"><input id="e" type="email" placeholder="Email" required><input id="s" type="password" placeholder="Password" required><button>Masuk</button></form>';
   $('f').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('e').value,password:$('s').value});error?alert(error.message):admin();};
@@ -86,11 +97,15 @@ async function admin(edit){
   <input id="cari" placeholder="Cari nama atau slug"><div id="l"></div><button id="csv">Unduh RSVP (CSV)</button><button id="out">Keluar</button>`;
   list.forEach(x=>{const d=document.createElement('div');d.className='item';
     d.innerHTML=`<b>${esc(x.pria)} &amp; ${esc(x.wanita)}</b><br>${esc(x.slug)} (${x.published?'terbit':'draft'})
-    <button>Edit</button><button>Salin link</button><button>Hapus</button><details><summary>RSVP (${x.rsvps.length})</summary>${x.rsvps.map(r=>`<p>${esc(r.nama)}: ${r.hadir?'hadir':'tidak hadir'}<br>${esc(r.pesan)}</p>`).join('')}</details>`;
+    <button>Edit</button><button>Salin link</button><button>Hapus</button><button class="rk">Link rekap client</button><details><summary>RSVP (${x.rsvps.length})</summary>${x.rsvps.map(r=>`<p>${esc(r.nama)}: ${r.hadir?'hadir':'tidak hadir'}<br>${esc(r.pesan)}</p>`).join('')}</details>`;
     const [a,b,c]=d.querySelectorAll('button');
     a.onclick=()=>{admin(x);scrollTo(0,0)};
     b.onclick=()=>prompt('Salin link ini:',location.origin+location.pathname+'?w='+x.slug);
     c.onclick=async()=>{if(!confirm('Hapus undangan ini beserta RSVP-nya?'))return;const {error}=await db.from('invitations').delete().eq('id',x.id);error?alert(error.message):admin()};
+    d.querySelector('.rk').onclick=async()=>{
+      let {data,error}=await db.from('rekap_kode').select('kode').eq('invitation_id',x.id).maybeSingle();
+      if(!data&&!error)({data,error}=await db.from('rekap_kode').insert({invitation_id:x.id}).select('kode').single());
+      error?alert(error.message):prompt('Kirim link ini HANYA ke client:',location.origin+location.pathname+'?rekap='+data.kode)};
     $('l').append(d);});
   $('cari').oninput=e=>[...$('l').children].forEach(d=>d.hidden=!d.firstChild.textContent.concat(d.childNodes[2].textContent).toLowerCase().includes(e.target.value.toLowerCase()));
   $('f').onsubmit=async e=>{e.preventDefault();$('ok').disabled=true;
@@ -111,5 +126,6 @@ async function admin(edit){
 }
 
 if(URL_SB.includes('PROJECT'+'-ID'))app.textContent='Isi URL_SB dan KEY_SB di file index.html dulu.';
+else if(q.has('rekap'))rekap(q.get('rekap'));
 else q.has('w')?undangan(q.get('w')):admin();
 </script></body></html>
