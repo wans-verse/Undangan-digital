@@ -194,7 +194,22 @@ html:has(.cover:not(.pergi)),html:has(.cover:not(.pergi)) body{overflow:hidden;h
 .saring{display:flex;gap:8px;margin-top:12px}.adm .saring button{background:#fff;color:#2b2350;padding:10px 4px;font-size:.85rem}.adm .saring button.on{background:#2b2350;color:#fff}
 .daftar{width:100%;border-collapse:collapse;table-layout:fixed}.daftar th{font-size:.8rem;text-align:left}.daftar th:last-child{width:112px}
 .daftar td{border-top:1px solid #e6e4ee;padding:10px 6px 10px 0;overflow-wrap:anywhere}.daftar small{display:block}.daftar .btn{padding:10px 4px;font-size:.85rem;text-align:center;background:#1f9d4c;color:#fff}
-</style></head><body><main id="app">Memuat…</main>
+.adm .tiles{display:flex;gap:0;background:#fff;border-radius:18px;padding:12px 0;box-shadow:0 8px 24px #4b408014}
+.adm .tiles>div{flex:1;display:flex;flex-direction:column;align-items:center;background:none!important;color:#8a8a96;border:0;border-radius:0;box-shadow:none;padding:0 4px;font-size:.75rem;text-align:center}
+.adm .tiles>div+div{border-left:1px solid #e6e4ee}.adm .tiles b{margin:0;font-size:1.4rem;color:#2b2350;order:-1}
+.adm .tiles>div:nth-child(3) b{color:#14703a}.adm .tiles>div:nth-child(4) b{color:#c22f48}
+body.tunggu,body.tunggu main{background:#2c1522;color:#f8efe6;text-align:center}body.tunggu main{padding-top:45vh}
+body.adm>main{min-height:100vh}
+.putar{width:42px;height:42px;margin:40vh auto;border-radius:50%;border:4px solid currentColor;border-top-color:transparent;animation:putar .8s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}body.tunggu .putar{margin-top:0}
+.kecil{display:flex;gap:6px;margin-top:6px}.adm .kecil button,.adm .hk{width:auto;margin:0;padding:6px 12px;font-size:.75rem;background:#f3f3f7;color:#2b2350;box-shadow:none}
+.adm .kecil button+button,.adm .hk{background:#fde4e8;color:#c22f48}.adm .hk{float:right}
+.daftar td:last-child{width:148px;padding-right:0}
+.ikon{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.ikon a,.adm .ikon button{width:42px;height:42px;flex:none;margin:0;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:none;background:#f3f3f7;color:#2b2350;text-decoration:none}
+.adm .ikon button[data-x]{background:#fde4e8;color:#c22f48}.ikon a{background:#1f9d4c;color:#fff;width:46px;height:46px;font:700 .6rem/1 inherit}
+.ikon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ikon span{font-size:.6rem;font-weight:700;line-height:1;margin-top:2px}
+</style></head><body><main id="app"><div class="putar" role="status" aria-label="Memuat"></div></main><script>if(new URLSearchParams(location.search).has('w')||location.search.includes('pratinjau'))document.body.className='tunggu';else document.body.className='adm'</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // ===== ISI DUA BARIS INI (jangan pakai service_role) =====
@@ -270,7 +285,7 @@ async function undangan(slug){
     $('uc').innerHTML=`<div class="hitung"><div><b>${r.filter(x=>x.hadir).length}</b>Hadir</div><div class="no"><b>${r.filter(x=>!x.hadir).length}</b>Tidak Hadir</div></div>`+r.map(x=>`<div class="ucap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#4a2438"/><circle cx="12" cy="9" r="4" fill="#fff"/><path d="M5 20q0-6 7-6t7 6q-7 6-14 0" fill="#fff"/></svg><div><b>${esc(x.nama)}</b> <span class="${x.hadir?'':'no'}">● ${x.hadir?'Hadir':'Tidak Hadir'}</span><small>${x.dibuat?new Date(x.dibuat).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):''}</small><p>${esc(x.pesan)}</p></div></div>`).join('')};
   muat();
   if(u.aktif_sampai&&u.aktif_sampai<new Date().toLocaleDateString('en-CA'))return app.textContent='Masa aktif undangan ini sudah berakhir.';
-  app.classList.add('und');
+  document.body.classList.remove('tunggu');app.classList.add('und');
   const g={...GAYA,...u.gaya};
   for(const k of ['letak','bingkai','anim','buka','goyang'])app.dataset[k]=g[k];
   document.documentElement.style.setProperty('--op-bunga',g.bunga/100);
@@ -309,31 +324,32 @@ async function rekap(kode){
   document.body.className='adm';
   const hadir=r.filter(x=>x.hadir).length;
   app.innerHTML=`<header><div><small>Rekap tamu</small><h2>${esc(data.pria)} &amp; ${esc(data.wanita)}</h2></div><i class="ava">${esc(data.pria[0]+data.wanita[0])}</i></header>
-  <div class="tiles tiga">${[['Konfirmasi',r.length,'#8b6be8'],['Hadir',hadir,'#5b86e5'],['Tidak hadir',r.length-hadir,'#ea5b70']].map(([l,v,c])=>`<div style="background:${c}">${l}<b>${v}</b></div>`).join('')}</div>
   <button id="ulang" class="soft">Muat ulang</button>
-  <div class="saring">${['Semua','Hadir','Tidak hadir'].map((l,i)=>`<button type="button" class="${i?'':'on'}">${l}</button>`).join('')}</div>
-  ${r.map(x=>`<div class="item tamu" data-h="${x.hadir?'Hadir':'Tidak hadir'}"><b>${esc(x.nama)}</b><span class="label ${x.hadir?'ya':'tidak'}">${x.hadir?'Hadir':'Tidak hadir'}</span><br>${esc(x.pesan)}</div>`).join('')||'<div class="kartu">Belum ada konfirmasi.</div>'}
-  <div class="kartu"><label>Kirim undangan<textarea id="tamu" rows="5" placeholder="Satu tamu per baris. Contoh: Irawan 081234567890"></textarea></label><button type="button" id="kontak" class="soft" hidden>Ambil dari kontak HP</button><label>Impor file kontak (.vcf)<input id="vcf" type="file" accept=".vcf,text/vcard,text/x-vcard"></label><button id="buat">Buat daftar kirim</button></div><div id="kirim"></div>`;
+  <div class="saring">${[['Semua',r.length],['Hadir',hadir],['Tidak hadir',r.length-hadir]].map(([l,v],i)=>`<button type="button" data-f="${l}" class="${i?'':'on'}">${l} <b>${v}</b></button>`).join('')}</div>
+  ${r.map(x=>`<div class="item tamu" data-h="${x.hadir?'Hadir':'Tidak hadir'}"><button type="button" class="hk">Hapus</button><b>${esc(x.nama)}</b><span class="label ${x.hadir?'ya':'tidak'}">${x.hadir?'Hadir':'Tidak hadir'}</span><br>${esc(x.pesan)}</div>`).join('')||'<div class="kartu">Belum ada konfirmasi.</div>'}
+  <div class="kartu"><label>Kirim undangan<textarea id="tamu" rows="5" placeholder="Satu tamu per baris. Contoh: Irawan 081234567890"></textarea></label><button type="button" id="kontak" class="soft" hidden>Ambil dari kontak HP</button><button id="buat">Buat daftar kirim</button></div><div id="kirim"></div>`;
   try{$('tamu').value=localStorage.getItem(kode)||''}catch{}
   $('buat').onclick=()=>{try{localStorage.setItem(kode,$('tamu').value)}catch{}
     let sudah=[];try{sudah=JSON.parse(localStorage.getItem(kode+':kirim'))||[]}catch{}
     const baris=$('tamu').value.split('\n').map(n=>n.trim()).filter(Boolean);
-    $('kirim').innerHTML=baris.length?`<div class="kartu"><table class="daftar"><tr><th>Tamu</th><th>Aksi</th></tr>${baris.map(n=>{const w=tautanWA(n,data);
-      return `<tr><td><b>${esc(w.nama)}</b><small>${w.nomor||'Tanpa nomor'}</small><span class="label ya" ${sudah.includes(n)?'':'hidden'}>Sudah dikirim</span></td><td><a class="btn" target="_blank" rel="noopener" href="${esc(w.url)}">Kirim WA</a></td></tr>`}).join('')}</table></div>`:'';
+    $('kirim').innerHTML=baris.length?`<div class="kartu"><table class="daftar">${baris.map(n=>{const w=tautanWA(n,data);
+      return `<tr><td><b>${esc(w.nama)}</b><small>${w.nomor||'Tanpa nomor'}</small><span class="label ya" ${sudah.includes(n)?'':'hidden'}>Sudah dikirim</span></td><td><div class="ikon"><button type="button" data-e aria-label="Edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></button><button type="button" data-x aria-label="Hapus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><a target="_blank" rel="noopener" href="${esc(w.url)}" aria-label="Kirim WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10l7 3 3 7zM10 13L21 3"/></svg><span>WA</span></a></div></td></tr>`}).join('')}</table></div>`:'';
+    const simpan=()=>{$('tamu').value=baris.join('\n');$('buat').onclick()};
+    $('kirim').querySelectorAll('[data-e]').forEach((t,i)=>t.onclick=async()=>{const v=(await dialog('Edit nama dan nomor',{isi:baris[i],ya:'Simpan',batal:'Batal'}))?.trim();if(v){baris[i]=v;simpan()}});
+    $('kirim').querySelectorAll('[data-x]').forEach((t,i)=>t.onclick=async()=>{if(await tanya('Hapus tamu ini dari daftar?','Hapus')){baris.splice(i,1);simpan()}});
     $('kirim').querySelectorAll('a').forEach((t,i)=>t.onclick=()=>{t.closest('tr').querySelector('.label').hidden=false;
       if(!sudah.includes(baris[i]))sudah.push(baris[i]);try{localStorage.setItem(kode+':kirim',JSON.stringify(sudah))}catch{}})};
+  app.querySelectorAll('.hk').forEach((t,i)=>t.onclick=async()=>{const x=r[i];if(!await tanya('Yakin hapus konfirmasi dari '+x.nama+'?','Hapus'))return;
+    const {error}=await db.rpc('hapus_rsvp',{k:kode,n:x.nama,h:x.hadir,p:x.pesan});error?pesan('Gagal menghapus: '+error.message):rekap(kode)});
   const saring=[...app.querySelectorAll('.saring button')];
   saring.forEach(t=>t.onclick=()=>{saring.forEach(x=>x.classList.toggle('on',x===t));
-    app.querySelectorAll('.tamu[data-h]').forEach(d=>d.hidden=t.textContent!=='Semua'&&d.dataset.h!==t.textContent)});
+    app.querySelectorAll('.tamu[data-h]').forEach(d=>d.hidden=t.dataset.f!=='Semua'&&d.dataset.h!==t.dataset.f)});
   // tambahkan kontak ke kotak isian tanpa dobel
   const tambah=list=>{const ada=$('tamu').value.split('\n').map(x=>x.trim()).filter(Boolean),awal=ada.length;
     for(const [nama,no] of list){const b=(String(nama||'').trim()+' '+String(no||'').trim()).trim();if(b&&!ada.includes(b))ada.push(b)}
     $('tamu').value=ada.join('\n');$('buat').onclick();pesan(ada.length-awal+' kontak ditambahkan')};
   if(navigator.contacts?.select){$('kontak').hidden=false;
     $('kontak').onclick=async()=>{try{const c=await navigator.contacts.select(['name','tel'],{multiple:true});if(c.length)tambah(c.map(x=>[x.name?.[0],x.tel?.[0]]))}catch{pesan('Kontak tidak bisa dibuka. Coba lewat Chrome.')}}}
-  $('vcf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-    const isi=(await f.text()).split('BEGIN:VCARD').slice(1).map(k=>[k.match(/^FN[^:\n]*:(.*)$/m)?.[1],k.match(/^(?:item\d+\.)?TEL[^:\n]*:(.*)$/m)?.[1]]).filter(x=>x[1]);
-    isi.length?tambah(isi):pesan('Tidak ada nomor di file itu.');e.target.value=''};
   if($('tamu').value)$('buat').onclick();
   $('ulang').onclick=()=>rekap(kode);
 }
