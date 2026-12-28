@@ -188,6 +188,12 @@ html:has(.cover:not(.pergi)),html:has(.cover:not(.pergi)) body{overflow:hidden;h
 #app[data-buka=samping] .cover.pergi{translate:-100% 0}
 .cover{transition:opacity .9s,translate .9s,scale .9s}
 #pv{width:100%;height:560px;border:1px solid #ccc;border-radius:18px;background:#fff}
+.adm .tiles.tiga{grid-template-columns:repeat(3,1fr);gap:8px}.adm .tiles.tiga>div{padding:12px 10px;font-size:.8rem}
+.label{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.75rem;font-weight:700;margin:4px 0}.tamu .label{margin-left:8px}
+.label.ya{background:#dcf5e3;color:#14703a}.label.tidak{background:#fde4e8;color:#c22f48}.label[hidden]{display:none}
+.saring{display:flex;gap:8px;margin-top:12px}.adm .saring button{background:#fff;color:#2b2350;padding:10px 4px;font-size:.85rem}.adm .saring button.on{background:#2b2350;color:#fff}
+.daftar{width:100%;border-collapse:collapse;table-layout:fixed}.daftar th{font-size:.8rem;text-align:left}.daftar th:last-child{width:112px}
+.daftar td{border-top:1px solid #e6e4ee;padding:10px 6px 10px 0;overflow-wrap:anywhere}.daftar small{display:block}.daftar .btn{padding:10px 4px;font-size:.85rem;text-align:center;background:#1f9d4c;color:#fff}
 </style></head><body><main id="app">Memuat…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -219,11 +225,12 @@ async function salin(teks,ok){
 
 // Kirim WhatsApp. Isian: "Nama" atau "Nama, 08xxxx"
 function tautanWA(baris,x){
-  const [,nama,no]=baris.match(/^(.*?)(?:[,;]\s*(\+?[\d\s-]{8,}))?$/);
-  let hp=(no||'').replace(/\D/g,'');if(hp[0]==='0')hp='62'+hp.slice(1);
-  const n=nama.trim(),link=location.origin+location.pathname+'?w='+x.slug+'&to='+encodeURIComponent(n);
+  // nomor dikenali otomatis: di depan atau di belakang, pakai pemisah apa saja
+  const no=(baris.match(/(?:\+?62[\s.()-]*8|(?<!\d)0[\s.()-]*8|(?<![\d])8)(?:[\s.-]*\d){7,11}/)||[''])[0];
+  let hp=no.replace(/\D/g,'');if(hp[0]==='0')hp='62'+hp.slice(1);else if(hp[0]==='8')hp='62'+hp;
+  const n=baris.replace(no,'').replace(/^[\s,;:|=\/–-]+|[\s,;:|=\/(–-]+$/g,'')||'Tamu Undangan',link=location.origin+location.pathname+'?w='+x.slug+'&to='+encodeURIComponent(n);
   const teks=`Assalamu'alaikum Wr. Wb.\nBismillahirrahmanirrahim.\n\nYth. ${n},\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:\n\n*${x.pria} & ${x.wanita}*\n\nInfo lengkap acara ada di link undangan berikut:\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nWassalamu'alaikum Wr. Wb.\nTerima kasih.`;
-  return {nama:n,url:'https://wa.me/'+hp+'?text='+encodeURIComponent(teks)}}
+  return {nama:n,nomor:hp?'+'+hp:'',url:'https://wa.me/'+hp+'?text='+encodeURIComponent(teks)}}
 
 // Tautan "Save The Date" ke Google Calendar
 function kalender(u){
@@ -299,16 +306,35 @@ async function rekap(kode){
   const {data,error}=await db.rpc('rekap',{k:kode});
   if(error||!data)return app.textContent='Rekap tidak ditemukan.';
   const r=data.rsvps;
-  app.innerHTML=`<h2>Rekap tamu</h2><h1>${esc(data.pria)} &amp; ${esc(data.wanita)}</h1>
-  <p>${r.length} konfirmasi: ${r.filter(x=>x.hadir).length} hadir, ${r.filter(x=>!x.hadir).length} tidak hadir</p>
-  ${r.map(x=>`<div class="item"><b>${esc(x.nama)}</b> (${x.hadir?'hadir':'tidak hadir'})<br>${esc(x.pesan)}</div>`).join('')||'<p>Belum ada konfirmasi.</p>'}
-  <button id="ulang">Muat ulang</button>
-  <h2>Kirim undangan</h2><textarea id="tamu" rows="5" placeholder="Satu tamu per baris. Contoh: Irawan, 081234567890"></textarea><button id="buat">Buat daftar kirim</button><div id="kirim"></div>`;
+  document.body.className='adm';
+  const hadir=r.filter(x=>x.hadir).length;
+  app.innerHTML=`<header><div><small>Rekap tamu</small><h2>${esc(data.pria)} &amp; ${esc(data.wanita)}</h2></div><i class="ava">${esc(data.pria[0]+data.wanita[0])}</i></header>
+  <div class="tiles tiga">${[['Konfirmasi',r.length,'#8b6be8'],['Hadir',hadir,'#5b86e5'],['Tidak hadir',r.length-hadir,'#ea5b70']].map(([l,v,c])=>`<div style="background:${c}">${l}<b>${v}</b></div>`).join('')}</div>
+  <button id="ulang" class="soft">Muat ulang</button>
+  <div class="saring">${['Semua','Hadir','Tidak hadir'].map((l,i)=>`<button type="button" class="${i?'':'on'}">${l}</button>`).join('')}</div>
+  ${r.map(x=>`<div class="item tamu" data-h="${x.hadir?'Hadir':'Tidak hadir'}"><b>${esc(x.nama)}</b><span class="label ${x.hadir?'ya':'tidak'}">${x.hadir?'Hadir':'Tidak hadir'}</span><br>${esc(x.pesan)}</div>`).join('')||'<div class="kartu">Belum ada konfirmasi.</div>'}
+  <div class="kartu"><label>Kirim undangan<textarea id="tamu" rows="5" placeholder="Satu tamu per baris. Contoh: Irawan 081234567890"></textarea></label><button type="button" id="kontak" class="soft" hidden>Ambil dari kontak HP</button><label>Impor file kontak (.vcf)<input id="vcf" type="file" accept=".vcf,text/vcard,text/x-vcard"></label><button id="buat">Buat daftar kirim</button></div><div id="kirim"></div>`;
   try{$('tamu').value=localStorage.getItem(kode)||''}catch{}
   $('buat').onclick=()=>{try{localStorage.setItem(kode,$('tamu').value)}catch{}
-    $('kirim').innerHTML=$('tamu').value.split('\n').map(n=>n.trim()).filter(Boolean).map(n=>{
-      const w=tautanWA(n,data);
-      return `<div class="item"><b>${esc(w.nama)}</b><a class="btn" target="_blank" rel="noopener" href="${esc(w.url)}">Kirim WhatsApp</a></div>`}).join('')};
+    let sudah=[];try{sudah=JSON.parse(localStorage.getItem(kode+':kirim'))||[]}catch{}
+    const baris=$('tamu').value.split('\n').map(n=>n.trim()).filter(Boolean);
+    $('kirim').innerHTML=baris.length?`<div class="kartu"><table class="daftar"><tr><th>Tamu</th><th>Aksi</th></tr>${baris.map(n=>{const w=tautanWA(n,data);
+      return `<tr><td><b>${esc(w.nama)}</b><small>${w.nomor||'Tanpa nomor'}</small><span class="label ya" ${sudah.includes(n)?'':'hidden'}>Sudah dikirim</span></td><td><a class="btn" target="_blank" rel="noopener" href="${esc(w.url)}">Kirim WA</a></td></tr>`}).join('')}</table></div>`:'';
+    $('kirim').querySelectorAll('a').forEach((t,i)=>t.onclick=()=>{t.closest('tr').querySelector('.label').hidden=false;
+      if(!sudah.includes(baris[i]))sudah.push(baris[i]);try{localStorage.setItem(kode+':kirim',JSON.stringify(sudah))}catch{}})};
+  const saring=[...app.querySelectorAll('.saring button')];
+  saring.forEach(t=>t.onclick=()=>{saring.forEach(x=>x.classList.toggle('on',x===t));
+    app.querySelectorAll('.tamu[data-h]').forEach(d=>d.hidden=t.textContent!=='Semua'&&d.dataset.h!==t.textContent)});
+  // tambahkan kontak ke kotak isian tanpa dobel
+  const tambah=list=>{const ada=$('tamu').value.split('\n').map(x=>x.trim()).filter(Boolean),awal=ada.length;
+    for(const [nama,no] of list){const b=(String(nama||'').trim()+' '+String(no||'').trim()).trim();if(b&&!ada.includes(b))ada.push(b)}
+    $('tamu').value=ada.join('\n');$('buat').onclick();pesan(ada.length-awal+' kontak ditambahkan')};
+  if(navigator.contacts?.select){$('kontak').hidden=false;
+    $('kontak').onclick=async()=>{try{const c=await navigator.contacts.select(['name','tel'],{multiple:true});if(c.length)tambah(c.map(x=>[x.name?.[0],x.tel?.[0]]))}catch{pesan('Kontak tidak bisa dibuka. Coba lewat Chrome.')}}}
+  $('vcf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    const isi=(await f.text()).split('BEGIN:VCARD').slice(1).map(k=>[k.match(/^FN[^:\n]*:(.*)$/m)?.[1],k.match(/^(?:item\d+\.)?TEL[^:\n]*:(.*)$/m)?.[1]]).filter(x=>x[1]);
+    isi.length?tambah(isi):pesan('Tidak ada nomor di file itu.');e.target.value=''};
+  if($('tamu').value)$('buat').onclick();
   $('ulang').onclick=()=>rekap(kode);
 }
 
