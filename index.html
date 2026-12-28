@@ -527,6 +527,7 @@ async function admin(edit,tab){
       ambilData.onclick=()=>{const isi={};for(const [k] of ISIAN)isi[k]=String(x.data[k]||'');
         if(String(x.data.foto||'').startsWith(URL_SB+'/storage/v1/object/public/wedding-assets/client/'))isi.foto=x.data.foto;
         isi.gaya={resepsi:{waktu:isi.resepsi_waktu,tempat:isi.resepsi_tempat||String(x.data.resepsi||'')}};
+        isi.dariForm=x.id;
         admin(isi,'form')};
       buang.onclick=async()=>{if(!await tanya('Hapus data client ini?','Hapus'))return;const {error}=await db.from('pengajuan').delete().eq('id',x.id);error?pesan(error.message):d.remove()};
       $('masuk').append(d)}});
@@ -579,7 +580,9 @@ async function admin(edit,tab){
       const kirim=()=>u.id?db.from('invitations').update(row).eq('id',u.id):t.insert(row);
       let {error}=await kirim();
       if(error&&/gaya|lunas|aktif_sampai/.test(error.message)){delete row.gaya;delete row.lunas;delete row.aktif_sampai;({error}=await kirim());if(!error)pesan('Tersimpan tanpa gaya. Jalankan semua.sql dulu.')}
-      if(error)throw error;admin(null,'list');
+      if(error)throw error;
+      if(u.dariForm)await db.from('pengajuan').delete().eq('id',u.dariForm);
+      admin(null,'list');
     }catch(err){pesan(err.message);$('ok').disabled=false;$('ok').textContent='Simpan undangan'}};
   $('csv').onclick=()=>{const c=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
     const rows=[['undangan','nama','hadir','pesan'],...list.flatMap(x=>x.rsvps.map(r=>[x.slug,r.nama,r.hadir?'ya':'tidak',r.pesan]))];
