@@ -1,0 +1,91 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Undangan Pernikahan</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--d:#173f35;--b:#f7faf7;--g:#b08d3c}*{box-sizing:border-box}
+body{margin:0;background:var(--b);color:var(--d);font:16px/1.6 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:24px 18px;text-align:center}
+h1,h2{font-family:Fraunces,serif;font-weight:400;line-height:1.2}h1{font-size:2.6rem}
+input,textarea,select,button{width:100%;padding:11px;margin:5px 0;border:1px solid #bbcbc3;border-radius:8px;font:inherit}
+button{background:var(--d);color:#fff}img{max-width:100%;border-radius:8px;margin:4px 0}
+.foto{width:240px;height:320px;object-fit:cover;border-radius:120px 120px 8px 8px;border:3px solid var(--g)}
+.item{border-top:1px solid #bbcbc3;padding:12px 0;text-align:left}label{display:block;text-align:left}label input[type=checkbox]{width:auto}
+</style></head><body><main id="app">Memuat…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ===== ISI DUA BARIS INI (jangan pakai service_role) =====
+const URL_SB='https://fzucnvolbnjwoaxnpxuy.supabase.co';
+const KEY_SB='sb_publishable_-7MRNAWpVM_yqCL_yxyjag_6leRdhL5';
+
+const db=supabase.createClient(URL_SB,KEY_SB),app=document.getElementById('app'),q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tgl=s=>s?new Date(s).toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'}):'';
+
+async function undangan(slug){
+  const {data:u}=await db.from('invitations').select().eq('slug',slug).eq('published',true).maybeSingle();
+  if(!u)return app.textContent='Undangan tidak ditemukan.';
+  app.innerHTML=`<p>Kepada ${esc(q.get('to')||'Tamu Undangan')}</p><h1>${esc(u.pria)}<br>&amp;<br>${esc(u.wanita)}</h1>
+  ${u.foto?`<img class="foto" src="${esc(u.foto)}" alt="Foto mempelai">`:''}
+  <h2>Acara</h2><p>${esc(tgl(u.waktu))}<br>${esc(u.tempat)}</p>
+  ${(u.galeri||[]).map(x=>`<img src="${esc(x)}" alt="Galeri">`).join('')}
+  <h2>Konfirmasi kehadiran</h2><form id="f"><input id="n" placeholder="Nama" required maxlength="80" value="${esc(q.get('to'))}">
+  <select id="h"><option value="true">Hadir</option><option value="false">Tidak hadir</option></select>
+  <textarea id="p" placeholder="Ucapan" maxlength="500"></textarea><button>Kirim konfirmasi</button></form>`;
+  $('f').onsubmit=async e=>{e.preventDefault();
+    const {error}=await db.from('rsvps').insert({invitation_id:u.id,nama:$('n').value,hadir:$('h').value==='true',pesan:$('p').value});
+    if(error)alert('Gagal mengirim: '+error.message);else $('f').textContent='Terima kasih, konfirmasi terkirim.';};
+}
+
+function login(){
+  app.innerHTML='<h2>Masuk admin</h2><form id="f"><input id="e" type="email" placeholder="Email" required><input id="s" type="password" placeholder="Password" required><button>Masuk</button></form>';
+  $('f').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('e').value,password:$('s').value});error?alert(error.message):admin();};
+}
+
+async function upload(file){
+  const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+file.name.split('.').pop();
+  const {error}=await db.storage.from('wedding-assets').upload(path,file);
+  if(error)throw error;
+  return db.storage.from('wedding-assets').getPublicUrl(path).data.publicUrl;
+}
+
+async function admin(edit){
+  if(!(await db.auth.getSession()).data.session)return login();
+  const {data:list,error}=await db.from('invitations').select('*,rsvps(*)').order('id',{ascending:false});
+  if(error)return app.textContent=error.message;
+  const u=edit||{};
+  const lokal=u.waktu?new Date(new Date(u.waktu)-new Date(u.waktu).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
+  const rs=list.flatMap(x=>x.rsvps);
+  app.innerHTML=`<h2>Dashboard</h2><p>${list.length} undangan, ${list.filter(x=>x.published).length} terbit, ${rs.length} RSVP, ${rs.filter(r=>r.hadir).length} hadir</p>
+  <form id="f"><input id="slug" placeholder="Slug, contoh: andi-sinta" pattern="[a-z0-9\\-]+" required value="${esc(u.slug)}">
+  <input id="pria" placeholder="Nama pria" required value="${esc(u.pria)}"><input id="wanita" placeholder="Nama wanita" required value="${esc(u.wanita)}">
+  <input id="waktu" type="datetime-local" required value="${lokal}"><textarea id="tempat" placeholder="Tempat acara" required>${esc(u.tempat)}</textarea>
+  <label>Foto mempelai<input id="foto" type="file" accept="image/*"></label><label>Galeri (maks. 8)<input id="gal" type="file" accept="image/*" multiple></label>
+  <label><input id="pub" type="checkbox" ${u.published?'checked':''}> Terbitkan</label><button id="ok">Simpan undangan</button></form>
+  <input id="cari" placeholder="Cari nama atau slug"><div id="l"></div><button id="csv">Unduh RSVP (CSV)</button><button id="out">Keluar</button>`;
+  list.forEach(x=>{const d=document.createElement('div');d.className='item';
+    d.innerHTML=`<b>${esc(x.pria)} &amp; ${esc(x.wanita)}</b><br>${esc(x.slug)} (${x.published?'terbit':'draft'})
+    <button>Edit</button><button>Salin link</button><button>Hapus</button><details><summary>RSVP (${x.rsvps.length})</summary>${x.rsvps.map(r=>`<p>${esc(r.nama)}: ${r.hadir?'hadir':'tidak hadir'}<br>${esc(r.pesan)}</p>`).join('')}</details>`;
+    const [a,b,c]=d.querySelectorAll('button');
+    a.onclick=()=>{admin(x);scrollTo(0,0)};
+    b.onclick=()=>prompt('Salin link ini:',location.origin+location.pathname+'?w='+x.slug);
+    c.onclick=async()=>{if(!confirm('Hapus undangan ini beserta RSVP-nya?'))return;const {error}=await db.from('invitations').delete().eq('id',x.id);error?alert(error.message):admin()};
+    $('l').append(d);});
+  $('cari').oninput=e=>[...$('l').children].forEach(d=>d.hidden=!d.firstChild.textContent.concat(d.childNodes[2].textContent).toLowerCase().includes(e.target.value.toLowerCase()));
+  $('f').onsubmit=async e=>{e.preventDefault();$('ok').disabled=true;
+    try{
+      if($('gal').files.length>8)throw new Error('Galeri maksimal 8 foto');
+      const row={slug:$('slug').value,pria:$('pria').value,wanita:$('wanita').value,waktu:new Date($('waktu').value).toISOString(),tempat:$('tempat').value,published:$('pub').checked};
+      if($('foto').files[0])row.foto=await upload($('foto').files[0]);
+      if($('gal').files.length)row.galeri=await Promise.all([...$('gal').files].map(upload));
+      const t=db.from('invitations');
+      const {error}=u.id?await t.update(row).eq('id',u.id):await t.insert(row);
+      if(error)throw error;admin();
+    }catch(err){alert(err.message);$('ok').disabled=false}};
+  $('csv').onclick=()=>{const c=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+    const rows=[['undangan','nama','hadir','pesan'],...list.flatMap(x=>x.rsvps.map(r=>[x.slug,r.nama,r.hadir?'ya':'tidak',r.pesan]))];
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(c).join(',')).join('\n')],{type:'text/csv'}));a.download='rsvp.csv';a.click();};
+  $('out').onclick=async()=>{await db.auth.signOut();login()};
+}
+
+if(URL_SB.includes('PROJECT'+'-ID'))app.textContent='Isi URL_SB dan KEY_SB di file index.html dulu.';
+else q.has('w')?undangan(q.get('w')):admin();
+</script></body></html>
