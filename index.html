@@ -209,6 +209,21 @@ body.adm>main{min-height:100vh}
 .ikon a,.adm .ikon button{width:42px;height:42px;flex:none;margin:0;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:none;background:#f3f3f7;color:#2b2350;text-decoration:none}
 .adm .ikon button[data-x]{background:#fde4e8;color:#c22f48}.ikon a{background:#1f9d4c;color:#fff;width:46px;height:46px;font:700 .6rem/1 inherit}
 .ikon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ikon span{font-size:.6rem;font-weight:700;line-height:1;margin-top:2px}
+.ik-svg svg,.adm nav svg,.adm button.ib svg,.aksi.baris svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.adm nav svg{display:block;margin:0 auto 2px}
+.aksi.baris{grid-template-columns:repeat(6,1fr);gap:4px}.adm .item .aksi.baris button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:8px 0;font-size:.6rem;border-radius:12px}.adm .item .aksi.baris button.wa{grid-column:auto;padding:8px 0}
+.adm button.ib{width:40px;height:40px;flex:none;margin:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;color:#2b2350;box-shadow:0 6px 16px #4b408014}.adm button.ib.hk{float:right;background:#fde4e8;color:#c22f48}
+#mus svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}#mus .coret{display:none}#mus.mati .coret{display:inline}
+.kado[open]>summary{animation:kadogoyang .5s}.kado[open]>:not(summary){animation:kadobuka .5s ease both}
+@keyframes kadogoyang{25%{transform:scale(1.08) rotate(-3deg)}60%{transform:rotate(3deg)}}@keyframes kadobuka{from{opacity:0;transform:translateY(-10px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.kado[open]>*{animation:none!important}}
+.kd{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.und .kado summary{display:inline-flex;align-items:center;gap:8px;list-style:none;cursor:pointer;background:#f0dfd3;color:#4a2438;border-radius:30px;padding:10px 22px;font-weight:700}.und .kado summary::-webkit-details-marker{display:none}
+.und .bank{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;margin:14px auto;max-width:300px;padding:18px;border-radius:16px;background:linear-gradient(135deg,#fff,#ececef);color:#222;box-shadow:0 8px 20px #0003;overflow-wrap:anywhere}
+.und .bank strong{align-self:flex-end;font-size:1.1rem}.und .bank i{width:34px;height:26px;border-radius:6px;background:linear-gradient(135deg,#f6e2a6,#c69a4e)}.und .bank>b{font-size:1.3rem;letter-spacing:2px}
+.und .bank button{width:auto;align-self:flex-end;margin:6px 0 0;padding:8px 16px}.und .bank.kirim{align-items:center;text-align:center}.und .bank.kirim strong,.und .bank.kirim button{align-self:center}.und .bank.kirim .kd{width:30px;height:30px}
+.item details p{overflow:hidden;overflow-wrap:anywhere}
+.und .acara p{margin:14px 0}.und .acara .btn{margin-top:8px;padding:11px 24px;font-weight:700}
 </style></head><body><main id="app"><div class="putar" role="status" aria-label="Memuat"></div></main><script>if(new URLSearchParams(location.search).has('w')||location.search.includes('pratinjau'))document.body.className='tunggu';else document.body.className='adm'</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -268,15 +283,14 @@ async function undangan(slug){
   const nama=`${esc(u.pria)} &amp; ${esc(u.wanita)}`;
   document.title=`The Wedding of ${u.pria} & ${u.wanita}`;
   app.innerHTML=`<div class="cover" id="cv"><div class="mono">${esc(u.pria[0])}<hr>${esc(u.wanita[0])}</div><p>The Wedding of</p><h1>${nama}</h1><p>Kepada Yth.<br><b>${esc(q.get('to')||'Tamu Undangan')}</b></p><button id="buka">Buka Undangan</button></div>
-  <div class="hero"><div class="judul">The Wedding of ${nama}</div>${u.foto?`<img src="${esc(u.foto)}" alt="Foto mempelai">`:''}<svg class="ombak" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5Q25 0 50 5T100 4V10H0Z"/></svg></div>
-  <div class="lembar"><p>The Wedding of</p><h1>${nama}</h1><div class="cd" id="cd"></div><p>${esc(tgl(u.waktu))}</p><a class="btn simpan" target="_blank" rel="noopener" href="${esc(kalender(u))}">Save The Date</a></div>
+  <div class="hero">${u.foto?`<img src="${esc(u.foto)}" alt="Foto mempelai">`:''}<svg class="ombak" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5Q25 0 50 5T100 4V10H0Z"/></svg></div>
+  <div class="lembar"><p>The Wedding of</p><h1>${nama}</h1><div class="cd" id="cd"></div><p>${esc(tgl(u.waktu))}</p><button type="button" class="btn simpan" onclick="document.querySelector('.acara').parentElement.scrollIntoView({behavior:'smooth'})">Save The Date</button></div>
   <div class="lembar"><h2>Assalamu'alaikum Wr. Wb.</h2><p>Dengan memohon rahmat Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari bahagia kami.</p>
-  <h1>${esc(u.lengkap_wanita||u.wanita)}</h1><p>${esc(u.ortu_wanita)}</p><h2>&amp;</h2><h1>${esc(u.lengkap_pria||u.pria)}</h1><p>${esc(u.ortu_pria)}</p>${u.kutipan?`<p><i>${esc(u.kutipan)}</i></p>`:''}</div>
-  <div class="lembar"><section class="acara"><h2>Akad Nikah</h2><p><b>${esc(tgl(u.waktu))}</b><br>${esc(u.tempat)}</p>${/^https:\/\//.test(u.maps)?`<a class="btn" target="_blank" rel="noopener" href="${esc(u.maps)}">Buka Google Maps</a>`:''}</section>
-  ${u.resepsi?`<section class="acara"><h2>Resepsi</h2><p style="white-space:pre-line">${esc(u.resepsi)}</p></section>`:''}</div>
+  <h1>${esc(u.lengkap_wanita||u.wanita)}</h1>${ortu('Putri',u.ortu_wanita)}<h2>&amp;</h2><h1>${esc(u.lengkap_pria||u.pria)}</h1>${ortu('Putra',u.ortu_pria)}${u.kutipan?`<p><i>${esc(u.kutipan)}</i></p>`:''}</div>
+  <div class="lembar">${acara(u)}</div>
   ${u.galeri?.length?`<div class="lembar"><h2>Galeri</h2><div class="grid">${u.galeri.map(x=>`<img src="${esc(x)}" alt="Galeri">`).join('')}</div></div>`:''}
-  ${u.qr||u.norek||u.rekening?`<div class="lembar"><h2>Amplop Digital</h2><details><summary>Kirim hadiah</summary><p>Bagi yang berhalangan hadir, tanda kasih dapat dikirim lewat:</p>${u.qr?`<img src="${esc(u.qr)}" alt="QR code transfer" width="240">`:''}${u.norek||u.rekening?`<p>${u.norek?`${esc(u.bank)}<br><b style="font-size:1.5rem">${esc(u.norek)}</b><br>a.n. ${esc(u.an)}`:esc(u.rekening)}</p><button id="salin">Salin nomor</button>`:''}</details></div>`:''}
-  ${u.musik?`<audio id="au" src="${esc(u.musik)}" loop></audio><button id="mus" aria-label="Putar atau jeda musik">♫</button>`:''}
+  ${amplop(u)}
+  ${u.musik?`<audio id="au" src="${esc(u.musik)}" loop></audio><button id="mus" class="mati" aria-label="Putar atau jeda musik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="coret" d="M3 3l18 18"/></svg></button>`:''}
   <div class="lembar rsvp"><h2>Konfirmasi Kehadiran</h2><form id="f"><input id="n" placeholder="Nama" required maxlength="80" value="${esc(q.get('to'))}">
   <div class="pilih"><label><input type="radio" name="h" id="hy" checked><span><i class="ic">✓</i>Hadir</span></label><label><input type="radio" name="h"><span><i class="ic x">✕</i>Tidak hadir</span></label></div>
   <textarea id="p" placeholder="Ucapan dan doa" maxlength="500"></textarea><button>Kirim konfirmasi</button></form><h2>Ucapan dan doa</h2><div id="uc"></div></div>
@@ -305,10 +319,10 @@ async function undangan(slug){
   const au=$('au');
   $('buka').onclick=()=>{const c=$('cv');scrollTo(0,0);au?.play();c.classList.add('pergi');app.classList.add('buka');setTimeout(()=>c.remove(),900);
     setTimeout(()=>{isi.forEach(e=>io.observe(e));app.querySelectorAll('.hero,.lembar.gelap').forEach(e=>bunga.observe(e))},500)};
-  if(au){$('mus').onclick=()=>au.paused?au.play():au.pause();
+  if(au){$('mus').onclick=()=>au.paused?au.play():au.pause();au.onplay=au.onpause=()=>$('mus').classList.toggle('mati',au.paused);
     let lanjut=false;document.addEventListener('visibilitychange',()=>{
       if(document.hidden){lanjut=!au.paused;au.pause()}else if(lanjut)au.play().catch(()=>{})})}
-  if($('salin'))$('salin').onclick=()=>salin((u.norek||u.rekening).replace(/[^0-9]/g,''),'Nomor tersalin');
+  app.querySelectorAll('[data-salin]').forEach(t=>t.onclick=()=>{const v=t.dataset.salin;'teks' in t.dataset?salin(v,'Alamat tersalin'):salin(v.replace(/[^0-9]/g,''),'Nomor tersalin')});
   const hitung=()=>{const t=Math.max(0,new Date(u.waktu)-Date.now())/1000;
     $('cd').innerHTML=[['Hari',t/86400],['Jam',t/3600%24],['Menit',t/60%60],['Detik',t%60]].map(([l,v])=>`<div><b>${Math.floor(v)}</b>${l}</div>`).join('')};
   hitung();setInterval(hitung,1000);
@@ -323,10 +337,9 @@ async function rekap(kode){
   const r=data.rsvps;
   document.body.className='adm';
   const hadir=r.filter(x=>x.hadir).length;
-  app.innerHTML=`<header><div><small>Rekap tamu</small><h2>${esc(data.pria)} &amp; ${esc(data.wanita)}</h2></div><i class="ava">${esc(data.pria[0]+data.wanita[0])}</i></header>
-  <button id="ulang" class="soft">Muat ulang</button>
+  app.innerHTML=`<header><div><small>Rekap tamu</small><h2>${esc(data.pria)} &amp; ${esc(data.wanita)}</h2></div><div style="display:flex;gap:8px;align-items:center"><button type="button" id="ulang" class="ib" aria-label="Muat ulang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button><i class="ava">${esc(data.pria[0]+data.wanita[0])}</i></div></header>
   <div class="saring">${[['Semua',r.length],['Hadir',hadir],['Tidak hadir',r.length-hadir]].map(([l,v],i)=>`<button type="button" data-f="${l}" class="${i?'':'on'}">${l} <b>${v}</b></button>`).join('')}</div>
-  ${r.map(x=>`<div class="item tamu" data-h="${x.hadir?'Hadir':'Tidak hadir'}"><button type="button" class="hk">Hapus</button><b>${esc(x.nama)}</b><span class="label ${x.hadir?'ya':'tidak'}">${x.hadir?'Hadir':'Tidak hadir'}</span><br>${esc(x.pesan)}</div>`).join('')||'<div class="kartu">Belum ada konfirmasi.</div>'}
+  ${r.map(x=>`<div class="item tamu" data-h="${x.hadir?'Hadir':'Tidak hadir'}"><b>${esc(x.nama)}</b><span class="label ${x.hadir?'ya':'tidak'}">${x.hadir?'Hadir':'Tidak hadir'}</span><br>${esc(x.pesan)}</div>`).join('')||'<div class="kartu">Belum ada konfirmasi.</div>'}
   <div class="kartu"><label>Kirim undangan<textarea id="tamu" rows="5" placeholder="Satu tamu per baris. Contoh: Irawan 081234567890"></textarea></label><button type="button" id="kontak" class="soft" hidden>Ambil dari kontak HP</button><button id="buat">Buat daftar kirim</button></div><div id="kirim"></div>`;
   try{$('tamu').value=localStorage.getItem(kode)||''}catch{}
   $('buat').onclick=()=>{try{localStorage.setItem(kode,$('tamu').value)}catch{}
@@ -339,8 +352,6 @@ async function rekap(kode){
     $('kirim').querySelectorAll('[data-x]').forEach((t,i)=>t.onclick=async()=>{if(await tanya('Hapus tamu ini dari daftar?','Hapus')){baris.splice(i,1);simpan()}});
     $('kirim').querySelectorAll('a').forEach((t,i)=>t.onclick=()=>{t.closest('tr').querySelector('.label').hidden=false;
       if(!sudah.includes(baris[i]))sudah.push(baris[i]);try{localStorage.setItem(kode+':kirim',JSON.stringify(sudah))}catch{}})};
-  app.querySelectorAll('.hk').forEach((t,i)=>t.onclick=async()=>{const x=r[i];if(!await tanya('Yakin hapus konfirmasi dari '+x.nama+'?','Hapus'))return;
-    const {error}=await db.rpc('hapus_rsvp',{k:kode,n:x.nama,h:x.hadir,p:x.pesan});error?pesan('Gagal menghapus: '+error.message):rekap(kode)});
   const saring=[...app.querySelectorAll('.saring button')];
   saring.forEach(t=>t.onclick=()=>{saring.forEach(x=>x.classList.toggle('on',x===t));
     app.querySelectorAll('.tamu[data-h]').forEach(d=>d.hidden=t.dataset.f!=='Semua'&&d.dataset.h!==t.dataset.f)});
@@ -376,6 +387,27 @@ async function upload(file,folder=''){
   return db.storage.from('wedding-assets').getPublicUrl(path).data.publicUrl;
 }
 
+const ortu=(anak,t)=>{t=(t||'').trim();return t?`<p style="white-space:pre-line">${/^(putra|putri|anak)/i.test(t)?'':anak+' dari\n'}${esc(t)}</p>`:''};
+const KADO='<svg class="kd" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C5 7 6 1 12 7c6-6 7 0 0 0"/></svg>';
+function amplop(u){
+  const h=u.gaya?.hadiah||{},k=h.kirim||{};
+  const rek=[{bank:u.bank,norek:u.norek||u.rekening,an:u.norek?u.an:''},...(h.rek||[])].filter(r=>r.norek);
+  if(!u.qr&&!rek.length&&!k.alamat)return'';
+  return `<div class="lembar"><h2>Amplop Digital</h2><details class="kado"><summary>${KADO} Kirim hadiah</summary><p>Bagi yang berhalangan hadir, tanda kasih dapat dikirim lewat:</p>${u.qr?`<img src="${esc(u.qr)}" alt="QR code transfer" width="240">`:''}`
+  +rek.map(r=>`<div class="bank"><strong>${esc(r.bank||'')}</strong><i></i><b>${esc(r.norek)}</b><span>${esc(r.an||'')}</span><button type="button" data-salin="${esc(r.norek)}">Salin nomor</button></div>`).join('')
+  +(k.alamat?`<div class="bank kirim">${KADO}<strong>Kirim Kado</strong>${k.nama?`<span>Penerima: ${esc(k.nama)}</span>`:''}${k.hp?`<span>No. HP: ${esc(k.hp)}</span>`:''}<span>Alamat: ${esc(k.alamat)}</span><button type="button" data-salin="${esc(k.alamat)}" data-teks>Salin alamat</button></div>`:'')
+  +'</details></div>';
+}
+function acara(u){
+  const r=u.gaya?.resepsi||{},Z={timeZone:'Asia/Jakarta'},H={weekday:'long',day:'numeric',month:'long',year:'numeric'},J={hour:'2-digit',minute:'2-digit',hourCycle:'h23'};
+  const kartu=(judul,d,zona,tempat,maps,lain)=>`<section class="acara"><h2>${judul}</h2>`
+    +(d?`<p><b>${d.toLocaleDateString('id-ID',{...H,...zona})}</b></p><p>Pukul : ${d.toLocaleTimeString('id-ID',{...J,...zona}).replace('.',':')} WIB – Selesai</p>`:'')
+    +(tempat?`<p>Tempat : ${esc(tempat)}</p>`:'')+(lain?`<p style="white-space:pre-line">${esc(lain)}</p>`:'')
+    +(/^https:\/\//.test(maps||'')?`<a class="btn" target="_blank" rel="noopener" href="${esc(maps)}"><svg class="kd" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12zM12 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></svg> Lihat Lokasi</a>`:'')+'</section>';
+  const baru=r.waktu||r.tempat;
+  return kartu('Akad Nikah',u.waktu?new Date(u.waktu):null,Z,u.tempat,u.maps)
+    +(baru||u.resepsi?kartu('Resepsi',r.waktu?new Date(r.waktu):null,{},r.tempat,r.maps||u.maps,baru?'':u.resepsi):'');
+}
 const ISIAN=[['pria','Panggilan pria',1],['lengkap_pria','Nama lengkap pria'],['ortu_pria','Orang tua pria'],['wanita','Panggilan wanita',1],['lengkap_wanita','Nama lengkap wanita'],['ortu_wanita','Orang tua wanita'],['waktu','Waktu akad',1,'datetime-local'],['tempat','Tempat akad',1],['resepsi','Resepsi: hari, jam, tempat'],['maps','Link Google Maps',0,'url'],['bank','Bank atau e-wallet'],['norek','Nomor rekening'],['an','Nama pemilik rekening']];
 function formClient(){
   document.body.className='adm';
@@ -409,15 +441,15 @@ async function admin(edit,tab){
   <div data-v="form"><div class="steps">${steps.map((n,i)=>`<button type="button" data-s="${i}">${n}</button>`).join('')}</div>
   <form id="f" class="kartu">
     <fieldset>${F('slug','Alamat link (slug)','required pattern="[a-z0-9\\-]+" placeholder="andi-sinta"')}${F('pria','Panggilan pria','required')}${F('lengkap_pria','Nama lengkap pria')}${T('ortu_pria','Orang tua pria')}${F('wanita','Panggilan wanita','required')}${F('lengkap_wanita','Nama lengkap wanita')}${T('ortu_wanita','Orang tua wanita')}</fieldset>
-    <fieldset><label>Waktu akad<input id="waktu" type="datetime-local" required value="${lokal}"></label>${T('tempat','Tempat akad','required')}${T('resepsi','Resepsi: hari, jam, tempat')}${F('maps','Link Google Maps','type="url"')}${T('kutipan','Kutipan atau ayat')}<small>Pilih template</small><div id="tpl"></div><button type="button" id="stpl" class="soft">Simpan teks di atas sebagai template</button></fieldset>
+    <fieldset><label>Waktu akad<input id="waktu" type="datetime-local" required value="${lokal}"></label>${T('tempat','Tempat akad','required')}${F('maps','Link lokasi akad (Google Maps)','type="url"')}${[['rw','Waktu resepsi','waktu','datetime-local'],['rt','Tempat resepsi','tempat','text'],['rm','Link lokasi resepsi (kosong = sama dengan akad)','maps','url']].map(([id,l,k,t])=>`<label>${l}<input id="${id}" type="${t}" value="${esc(u.gaya?.resepsi?.[k]||'')}"></label>`).join('')}${T('resepsi','Teks resepsi lama (dipakai jika waktu dan tempat resepsi kosong)')}${T('kutipan','Kutipan atau ayat')}<small>Pilih template</small><div id="tpl"></div><button type="button" id="stpl" class="soft">Simpan teks di atas sebagai template</button></fieldset>
     <fieldset>${U('foto','Foto mempelai')}${U('gal','Galeri (maks. 8)','accept="image/*" multiple')}${U('hiasan','Hiasan PNG transparan')}${U('musik','Musik MP3','accept="audio/*"')}</fieldset>
-    <fieldset>${F('bank','Bank atau e-wallet','placeholder="BCA"')}${F('norek','Nomor rekening','inputmode="numeric"')}${F('an','Nama pemilik rekening')}${U('qr','QR code transfer')}<label>Aktif sampai (kosong = selamanya)<input id="aktif" type="date" value="${esc(u.aktif_sampai)}"></label><label><input id="lunas" type="checkbox" ${u.lunas?'checked':''}> Sudah lunas</label><label><input id="pub" type="checkbox" ${u.published?'checked':''}> Terbitkan</label></fieldset>
+    <fieldset>${F('bank','Bank atau e-wallet','placeholder="BCA"')}${F('norek','Nomor rekening','inputmode="numeric"')}${F('an','Nama pemilik rekening')}${[2,3].map(n=>{const r=u.gaya?.hadiah?.rek?.[n-2]||{};return [['bank','Bank atau e-wallet'],['norek','Nomor rekening'],['an','Nama pemilik']].map(([k,l])=>`<label>${l} ke-${n} (opsional)<input id="${k}${n}" value="${esc(r[k]||'')}"></label>`).join('')}).join('')}${[['kn','Nama penerima kado'],['khp','No. HP penerima'],['kal','Alamat kirim kado (opsional)']].map(([id,l],i)=>`<label>${l}<input id="${id}" value="${esc(u.gaya?.hadiah?.kirim?.[['nama','hp','alamat'][i]]||'')}"></label>`).join('')}${U('qr','QR code transfer')}<label>Aktif sampai (kosong = selamanya)<input id="aktif" type="date" value="${esc(u.aktif_sampai)}"></label><label><input id="lunas" type="checkbox" ${u.lunas?'checked':''}> Sudah lunas</label><label><input id="pub" type="checkbox" ${u.published?'checked':''}> Terbitkan</label></fieldset>
     <fieldset><iframe id="pv" title="Preview undangan"></iframe><button type="button" id="ulang" class="soft">Putar ulang preview</button>
     ${PILIHAN.map(([k,l,o])=>`<label>${l}<select id="g_${k}">${o.map(v=>`<option ${({...GAYA,...u.gaya})[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}
     ${GESER.map(([k,l])=>`<label>${l}<input id="g_${k}" type="range" min="0" max="100" value="${Number(({...GAYA,...u.gaya})[k])}"></label>`).join('')}
     <label>Template undangan<select id="tg"></select></label><button type="button" id="stg" class="soft">Simpan sebagai template undangan</button><button type="button" id="htg" class="soft">Hapus template terpilih</button></fieldset>
     <button id="ok">Simpan undangan</button></form></div>
-  <nav>${[['home','⌂','Beranda'],['list','☰','Undangan'],['form','＋','Buat'],['out','⎋','Keluar']].map(([v,i,l])=>`<button type="button" data-t="${v}"><b>${i}</b>${l}</button>`).join('')}</nav>`;
+  <nav>${[['home','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>','Beranda'],['list','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>','Undangan'],['form','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>','Buat'],['out','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M15 8l4 4-4 4M19 12H9"/></svg>','Keluar']].map(([v,i,l])=>`<button type="button" data-t="${v}"><b>${i}</b>${l}</button>`).join('')}</nav>`;
   const lihat=v=>{app.querySelectorAll('[data-v]').forEach(e=>e.hidden=e.dataset.v!==v);app.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===v));scrollTo(0,0)};
   const sets=[...app.querySelectorAll('fieldset')],langkah=i=>{sets.forEach((e,n)=>e.hidden=n!==i);app.querySelectorAll('[data-s]').forEach((b,n)=>b.classList.toggle('on',n===i))};
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>langkah(+b.dataset.s));
@@ -428,9 +460,12 @@ async function admin(edit,tab){
   list.forEach((x,i)=>{const d=document.createElement('div');d.className='item';
     const h=x.rsvps.filter(r=>r.hadir).length,n=x.rsvps.length;
     d.innerHTML=`<div class="kepala"><i style="background:${['#5b86e5','#8b6be8','#ea5b70','#e69a5b'][i%4]}">${esc(x.pria[0]+x.wanita[0])}</i><div><b>${esc(x.pria)} &amp; ${esc(x.wanita)}</b><small>${esc(x.slug)} · ${x.published?'Terbit':'Draft'} · ${x.lunas?'Lunas':'Belum bayar'}${x.aktif_sampai?' · s.d. '+esc(x.aktif_sampai):''}</small></div></div>
-    <progress max="${n||1}" value="${h}"></progress><details><summary>${h} hadir, ${n-h} tidak hadir</summary>${x.rsvps.map(r=>`<p>${esc(r.nama)}: ${r.hadir?'hadir':'tidak hadir'}<br>${esc(r.pesan)}</p>`).join('')}</details>
-    <div class="aksi"><button>Edit</button><button>Salin link</button><button>Rekap client</button><button>Duplikat</button><button class="hapus">Hapus</button><button class="wa">Kirim WA</button></div>`;
-    const [a,b,c,dup,z,wa]=d.querySelectorAll('button');
+    <progress max="${n||1}" value="${h}"></progress><details><summary>${h} hadir, ${n-h} tidak hadir</summary>${x.rsvps.map(r=>`<p><button type="button" class="ib hk" aria-label="Hapus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>${esc(r.nama)}: ${r.hadir?'hadir':'tidak hadir'}<br>${esc(r.pesan)}</p>`).join('')}</details>
+    <div class="aksi baris"><button class="" aria-label="Edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>Edit</button><button class="" aria-label="Salin link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Link</button><button class="" aria-label="Rekap client"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4M8 12h8M8 16h5"/></svg>Rekap</button><button class="" aria-label="Duplikat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>Duplikat</button><button class="hapus" aria-label="Hapus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Hapus</button><button class="wa" aria-label="Kirim WA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10l7 3 3 7zM10 13L21 3"/></svg>WA</button></div>`;
+    const [a,b,c,dup,z,wa]=d.querySelectorAll('.aksi button');
+    d.querySelectorAll('.hk').forEach((t,j)=>t.onclick=async()=>{const r=x.rsvps[j];if(!await tanya('Yakin hapus konfirmasi dari '+r.nama+'?','Hapus'))return;
+      const {data,error}=await db.from('rsvps').delete().eq('id',r.id).select();
+      error||!data?.length?pesan('Gagal menghapus: '+(error?.message||'belum ada izin hapus di Supabase')):admin(null,'list')});
     dup.onclick=()=>{const {id,rsvps,created_at,slug,lunas,aktif_sampai,published,...isi}=x;admin(isi,'form')};
     wa.onclick=async()=>{const isi=await dialog('Nama tamu (boleh tambah koma lalu nomor WA)',{isi:'',ya:'Buka WhatsApp',batal:'Batal'});
       if(!isi?.trim())return;const {url}=tautanWA(isi.trim(),x);if(!window.open(url,'_blank'))location.href=url};
@@ -456,8 +491,10 @@ async function admin(edit,tab){
       buang.onclick=async()=>{if(!await tanya('Hapus data client ini?','Hapus'))return;const {error}=await db.from('pengajuan').delete().eq('id',x.id);error?pesan(error.message):d.remove()};
       $('masuk').append(d)}});
   const bacaGaya=()=>Object.fromEntries([...PILIHAN.map(([k])=>[k,$('g_'+k).value]),...GESER.map(([k])=>[k,+$('g_'+k).value])]);
+  const bacaResepsi=()=>({waktu:$('rw').value,tempat:$('rt').value,maps:$('rm').value});
+  const bacaHadiah=()=>({rek:[2,3].map(n=>({bank:$('bank'+n).value,norek:$('norek'+n).value,an:$('an'+n).value})),kirim:{nama:$('kn').value,hp:$('khp').value,alamat:$('kal').value}});
   const lokalFile=new Map(),urlFile=f=>{if(!lokalFile.has(f))lokalFile.set(f,URL.createObjectURL(f));return lokalFile.get(f)};
-  const pratinjau=()=>{const d={...u,gaya:bacaGaya(),lunas:$('lunas').checked,aktif_sampai:$('aktif').value||null};
+  const pratinjau=()=>{const d={...u,gaya:{...bacaGaya(),hadiah:bacaHadiah(),resepsi:bacaResepsi()},lunas:$('lunas').checked,aktif_sampai:$('aktif').value||null};
     for(const k of ['slug','pria','wanita','tempat','maps','bank','norek','an','lengkap_pria','lengkap_wanita','ortu_pria','ortu_wanita','resepsi','kutipan'])d[k]=$(k).value;
     d.pria=d.pria||'Pria';d.wanita=d.wanita||'Wanita';
     d.waktu=new Date($('waktu').value||Date.now()+2592e6).toISOString();
@@ -491,7 +528,7 @@ async function admin(edit,tab){
   $('f').onsubmit=async e=>{e.preventDefault();$('ok').disabled=true;$('ok').textContent='Menyimpan…';
     try{
       if($('gal').files.length>8)throw new Error('Galeri maksimal 8 foto');
-      const row={waktu:new Date($('waktu').value).toISOString(),published:$('pub').checked,gaya:bacaGaya()};
+      const row={waktu:new Date($('waktu').value).toISOString(),published:$('pub').checked,gaya:{...bacaGaya(),hadiah:bacaHadiah(),resepsi:bacaResepsi()}};
       for(const k of ['slug','pria','wanita','tempat','maps','bank','norek','an','lengkap_pria','lengkap_wanita','ortu_pria','ortu_wanita','resepsi','kutipan'])row[k]=$(k).value;
       for(const k of ['foto','qr','musik','hiasan'])if($(k).files[0])row[k]=await upload($(k).files[0]);
       Object.entries(pakai).forEach(([k,v])=>row[k]??=v);
