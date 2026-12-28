@@ -77,31 +77,6 @@ main{position:relative;overflow:hidden}.cover,.hero,section.gelap{overflow:hidde
 .ic{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:50%;background:#1f9d4c;color:#fff;font:700 12px system-ui}.ic.x{background:#d62339}
 footer{margin-top:40px;font-size:.85rem;opacity:.8}
 
-/* Tema admin: kaca lembut */
-.adm{background:radial-gradient(circle at 88% 8%,#ead6f2 0,transparent 45%),radial-gradient(circle at 8% 85%,#c8c6f0 0,transparent 55%),#ded9f5;background-attachment:fixed;min-height:100vh}
-.adm main{background:transparent;color:#2b2350}
-.adm main:has(.masuk){display:flex;flex-direction:column;justify-content:center;padding:24px}
-.adm .kartu,.adm .item,.adm .stat div{background:linear-gradient(160deg,#ffffffb3,#ffffff66);border:1.5px solid #fff;border-radius:28px;box-shadow:0 20px 40px #4b408014;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.adm .masuk{margin:0;padding:44px 22px;border-radius:32px;text-align:center}
-.adm .masuk h2{font-size:1.6rem}.adm .masuk p{margin:8px auto 28px;max-width:230px}
-.adm input,.adm textarea,.adm #cari{background:#fff;border:1.5px solid transparent;border-radius:12px;color:#2b2350}
-.adm .masuk input{margin:7px 0;padding:16px}
-.adm input:focus,.adm textarea:focus{border-color:#a98cf0;box-shadow:0 0 0 4px #a98cf033}
-.adm button{background:#ea5b70;color:#fff;border-radius:12px;box-shadow:0 12px 24px #ea5b7040}
-.adm .masuk button{margin-top:24px;padding:15px}
-.adm button.soft,.adm #csv,.adm .item .aksi button,.adm .chip button{background:#fff;color:#2b2350;box-shadow:0 6px 16px #4b408014}
-.adm .item .aksi .hapus,.adm .chip button+button{background:#fde4e8;color:#c22f48}
-.adm .steps button{background:#ffffff99;color:#6d668c;box-shadow:none}
-.adm .steps button.on{background:#fff;color:#2b2350;box-shadow:0 8px 18px #4b408026}
-.adm nav{background:#ffffffd9;border:1.5px solid #fff;border-bottom:0;border-radius:24px 24px 0 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.adm nav button{background:none;color:#6d668c;box-shadow:none}
-.adm nav button.on{background:#fde4e8;color:#d9435c}
-.adm .ava{background:linear-gradient(150deg,#b183fb,#8b5cf0)}
-.adm .tiles div{border:1.5px solid #ffffff99;border-radius:24px}
-.adm small{color:#6d668c}
-.adm progress{accent-color:#8b6be8}
-.adm label input[type=checkbox]:checked{background:#8b6be8}
-
 .dlg{width:min(88vw,340px);border:0;border-radius:26px;padding:24px 20px;background:#fff;color:#2b2350;text-align:center;box-shadow:0 30px 60px #0005}
 .dlg::backdrop{background:#1d122899;backdrop-filter:blur(4px)}
 .dlg h3{margin:0 0 14px;font-size:1.05rem;line-height:1.5}.dlg div{display:flex;gap:10px;margin-top:12px}
@@ -232,13 +207,48 @@ button:active,.btn:active,summary:active,.ikon a:active,.pilih label:active span
 .adm details[open]>:not(summary){animation:buka-isi .25s ease both}@keyframes buka-isi{from{opacity:0;transform:translateY(-6px)}}
 .adm #cari{padding-left:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d668c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:16px center;background-size:18px}
 @media(prefers-reduced-motion:reduce){button,.btn,summary{transition:none}.adm details[open]>*{animation:none!important}}
-.adm:has(.masuk){background:#f3f3f7}
-.adm .item .aksi.baris button{background:none;box-shadow:none}
-.adm:not(:has(.masuk)){background:radial-gradient(circle at 92% 6%,#ffb3c7 0,transparent 38%),radial-gradient(circle at 0 32%,#a9c8ff 0,transparent 45%),radial-gradient(circle at 85% 68%,#c9a9ff 0,transparent 45%),radial-gradient(circle at 10% 96%,#ffd3a8 0,transparent 40%),#eef0f8;background-attachment:fixed}
-.adm:not(:has(.masuk)) #cari,.adm:not(:has(.masuk)) .kartu,.adm:not(:has(.masuk)) .item,.adm:not(:has(.masuk)) .tiles:not(.tiga),.adm:not(:has(.masuk)) button.soft,.adm:not(:has(.masuk)) input:not([type=range]):not([type=checkbox]):not([type=radio]),.adm:not(:has(.masuk)) textarea,.adm:not(:has(.masuk)) select,.adm:not(:has(.masuk)) .saring button:not(.on),.adm:not(:has(.masuk)) nav{background-color:rgb(255 255 255/var(--kaca,.55));background-image:none;border:1px solid #ffffffb0;box-shadow:0 8px 28px #3c32781a;backdrop-filter:blur(var(--blur,20px)) saturate(180%);-webkit-backdrop-filter:blur(var(--blur,20px)) saturate(180%)}
-.adm:not(:has(.masuk)) #cari{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d668c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E")}
-.adm:not(:has(.masuk)) nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:436px;border-radius:30px;padding:6px}.adm:not(:has(.masuk)) nav button{border-radius:24px}
-.adm:not(:has(.masuk)) input[type=range]{padding:0;border:0;background:transparent;accent-color:#8b6be8}
+.adm input[type=range]{padding:0;border:0;background:transparent;accent-color:#1f63f5}
+
+/* ===== Tema biru lembut ===== */
+:root{--ink:#0b1235;--mute:#5b6b93;--biru:linear-gradient(120deg,#2b8bff,#1a55ee 55%,#4b3df0);--timbul:-6px -6px 16px #ffffffd9,10px 14px 28px #6d85c22e}
+body.adm{color:var(--ink)}
+body.adm{min-height:100vh;background:linear-gradient(165deg,#f2f5fd,#dde5f8) fixed}
+body.adm::before,body.adm::after{content:"";position:fixed;z-index:0;pointer-events:none;border-radius:50%}
+body.adm::before{width:260px;height:260px;left:-130px;top:-120px;background:linear-gradient(150deg,#f6f8ff,#dbe4fb);box-shadow:14px 14px 0 #8fabff55,0 0 0 2px #fff}
+body.adm::after{width:170px;height:170px;right:-95px;top:34%;background:linear-gradient(150deg,#e3ebff,#a9c1ff);box-shadow:var(--timbul)}
+.adm main{position:relative;z-index:1;background:none;color:var(--ink);overflow:visible}
+.adm h2{color:var(--ink);letter-spacing:-.02em}.adm small{color:var(--mute)}
+.adm .kartu,.adm .item,.adm .tiles,.adm .stat div{background:rgb(255 255 255/.55);border:1px solid #fff;border-radius:26px;box-shadow:var(--timbul);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.adm input:not([type=range]):not([type=checkbox]):not([type=file]),.adm textarea,.adm select,.adm input[type=file]{width:100%;padding:15px 18px;font:inherit;color:var(--ink);background-color:#eef2fc;border:1px solid #fff;border-radius:18px;box-shadow:inset 2px 3px 8px #6d85c21f,0 2px 0 #fff}
+.adm input[type=file]{border:1.5px dashed #9fb3e6;font-size:.85rem}
+.adm input:focus,.adm textarea:focus,.adm select:focus{border-color:#2b6dff;box-shadow:0 0 0 4px #2b6dff26}
+.adm button,.adm .daftar .btn{background:var(--biru);color:#fff;border:0;border-radius:999px;font-weight:700;box-shadow:0 12px 24px #2458ee47,inset 0 1px 0 #ffffff66}
+.adm button.soft,.adm #csv,.adm .chip button,.adm .item .aksi button,.adm button.mini,.adm .kecil button,.adm button.ib,.adm .ikon button,.adm .saring button,.adm .steps button{background:linear-gradient(145deg,#fafbff,#e4eafa);color:var(--ink);border:1px solid #fff;box-shadow:0 6px 14px #6d85c226}
+.adm .saring button.on,.adm .steps button.on{background:var(--biru);color:#fff}
+.adm .item .aksi .hapus,.adm .chip button+button,.adm .ikon button[data-x],.adm button.ib.hk{background:#ffe8ee;color:#c42d50}
+.adm .item .aksi.baris button{background:none;border:0;box-shadow:none;color:#1a47c9;border-radius:14px}.adm .item .aksi.baris .hapus{color:#c42d50}
+.adm .item .aksi button.wa,.adm .ikon a,.adm .daftar .btn{background:var(--biru);color:#fff}
+.adm .tiles{padding:18px 0}.adm .tiles>div{color:var(--mute)}.adm .tiles>div+div{border-color:#cfd9f3}.adm .tiles>div b{color:var(--ink)!important}
+.adm .tiles.tiga{background:none;border:0;box-shadow:none}
+.adm .kepala i,.adm .ava{background:var(--biru)!important;box-shadow:0 8px 18px #2458ee40}
+.adm nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:436px;z-index:20;padding:7px;border:1px solid #fff;border-radius:30px;background:rgb(255 255 255/.85);box-shadow:0 14px 34px #4760a833;backdrop-filter:blur(18px)}
+.adm nav button{background:none;color:var(--mute);box-shadow:none;border-radius:24px}.adm nav button.on{background:var(--biru);color:#fff}
+.adm progress{accent-color:#1f63f5}.adm label input[type=checkbox]:checked{background:#1f63f5}
+.label.ya{background:#dce8ff;color:#1747c9}
+/* Login */
+.adm main:has(.masuk){display:flex;flex-direction:column;justify-content:center;padding:32px 28px}
+.masuk{margin:0;text-align:center}
+.logo{width:132px;height:132px;margin:0 auto 28px;display:grid;place-items:center;border-radius:38px;border:1px solid #fff;background:linear-gradient(145deg,#fbfcff,#dfe7fa);box-shadow:var(--timbul);font:800 2.7rem 'Plus Jakarta Sans',sans-serif;letter-spacing:-.08em;color:#1a55ee}
+.adm .masuk h2{margin:0;font:800 2.1rem/1.2 'Plus Jakarta Sans',sans-serif}.adm .masuk p{margin:6px 0 28px;color:var(--mute);letter-spacing:.2em;font-size:.8rem}
+.isian{position:relative;margin:0 0 16px}.isian>svg{position:absolute;left:20px;top:50%;translate:0 -50%;pointer-events:none}
+.isian svg{width:22px;height:22px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.adm .isian input{margin:0;padding:19px 56px!important}
+.adm .isian button{position:absolute;right:10px;top:50%;translate:0 -50%;width:40px;height:40px;margin:0;padding:9px;background:none;box-shadow:none}
+#mata.buka .coret{display:none}
+.adm .masuk .utama{position:relative;margin-top:14px;padding:18px;font-size:1.15rem}
+.utama span{position:absolute;right:10px;top:50%;translate:0 -50%;width:42px;height:42px;border-radius:50%;background:#ffffff26;display:flex;align-items:center;justify-content:center}
+.utama span svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.adm .masuk>small{display:block;margin-top:34px;letter-spacing:.35em;font-size:.7rem}
 </style></head><body><main id="app"><div class="putar" role="status" aria-label="Memuat"></div></main><script>if(new URLSearchParams(location.search).has('w')||location.search.includes('pratinjau'))document.body.className='tunggu';else document.body.className='adm'</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -382,7 +392,8 @@ async function rekap(kode){
 
 function login(){
   document.body.className='adm';
-  app.innerHTML='<div class="kartu masuk"><h2>Selamat datang</h2><p>Masuk untuk mengelola undangan.</p><form id="f"><input id="e" type="email" placeholder="Email" required><input id="s" type="password" placeholder="Password" required><button>Masuk</button></form></div>';
+  app.innerHTML='<div class="masuk"><div class="logo">WV</div><h2>Welcome Back</h2><p>Masuk untuk melanjutkan</p><form id="f"><div class="isian"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1c0-3.3 3.6-5 8-5s8 1.7 8 5v1z"/></svg><input id="e" type="email" placeholder="Email" autocomplete="username" required></div><div class="isian"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><input id="s" type="password" placeholder="Password" autocomplete="current-password" required><button type="button" id="mata" aria-label="Tampilkan password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="coret" d="M4 4l16 16"/></svg></button></div><button class="utama">Login<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></form><small>WANSVERSE</small></div>';
+  $('mata').onclick=()=>{const i=$('s'),buka=i.type==='password';i.type=buka?'text':'password';$('mata').classList.toggle('buka',buka)};
   $('f').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('e').value,password:$('s').value});error?pesan(error.message):admin();};
 }
 
@@ -409,9 +420,6 @@ const ortu=(anak,t)=>{
   const awal=t.slice(0,t.length-d.length).trim()||anak+' dari';
   return `<p class="ortu">${esc(awal)} ${b.length===2?esc(sapa(b[0],'Bapak'))+'<br>&amp; '+esc(sapa(b[1],'Ibu')):esc(d)}</p>`;
 };
-const bacaKaca=()=>{let v={};try{v=JSON.parse(localStorage.getItem('kaca'))||{}}catch{}return{kaca:.55,blur:20,...v}};
-const pasangKaca=v=>{const r=document.documentElement.style;r.setProperty('--kaca',v.kaca);r.setProperty('--blur',v.blur+'px')};
-pasangKaca(bacaKaca());
 const KADO='<svg class="kd" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C5 7 6 1 12 7c6-6 7 0 0 0"/></svg>';
 function amplop(u){
   const h=u.gaya?.hadiah||{},k=h.kirim||{};
@@ -459,9 +467,8 @@ async function admin(edit,tab){
   const U=(id,l,a='accept="image/*"')=>`<label>${l}<input id="${id}" type="file" ${a}></label>`;
   const steps=['Mempelai','Acara','Media','Hadiah','Gaya'];
   app.innerHTML=`<header><div><small>Selamat datang</small><h2>${esc(nm)}</h2></div><i class="ava">${esc(nm[0].toUpperCase())}</i></header>
-  <div data-v="home"><div class="tiles">${[['Undangan',list.length,'#8b6be8'],['Draft',list.filter(x=>!x.published).length,'#e69a5b'],['Tamu hadir',rs.filter(r=>r.hadir).length,'#5b86e5'],['Tidak hadir',rs.filter(r=>!r.hadir).length,'#ea5b70']].map(([l,v,c])=>`<div style="background:${c}">${l}<b>${v}</b></div>`).join('')}</div>
-    <button id="csv" class="soft">Unduh semua konfirmasi (CSV)</button>
-    <div class="kartu"><b>Efek kaca</b>${[['kaca','Kepekatan',0,100,100],['blur','Buram',0,40,1]].map(([k,l,a,z,x])=>`<label>${l}<input type="range" data-kaca="${k}" min="${a}" max="${z}" value="${bacaKaca()[k]*x}"></label>`).join('')}</div></div>
+  <div data-v="home"><div class="tiles">${[['Undangan',list.length,'#1f63f5'],['Draft',list.filter(x=>!x.published).length,'#4b3df0'],['Tamu hadir',rs.filter(r=>r.hadir).length,'#2b8bff'],['Tidak hadir',rs.filter(r=>!r.hadir).length,'#1747e6']].map(([l,v,c])=>`<div style="background:${c}">${l}<b>${v}</b></div>`).join('')}</div>
+    <button id="csv" class="soft">Unduh semua konfirmasi (CSV)</button></div>
   <div data-v="list"><div id="masuk"></div><input id="cari" placeholder="Cari nama atau slug"><div id="l"></div></div>
   <div data-v="form"><button type="button" id="lc" class="soft" ${u.id?'hidden':''}><svg class="kd" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg> Salin link form client</button><div class="steps">${steps.map((n,i)=>`<button type="button" data-s="${i}">${n}</button>`).join('')}</div>
   <form id="f" class="kartu">
@@ -489,7 +496,7 @@ async function admin(edit,tab){
     else if(v==='form'&&u.id)admin(null,'form');else lihat(v)});
   list.forEach((x,i)=>{const d=document.createElement('div');d.className='item';
     const h=x.rsvps.filter(r=>r.hadir).length,n=x.rsvps.length;
-    d.innerHTML=`<div class="kepala"><i style="background:${['#5b86e5','#8b6be8','#ea5b70','#e69a5b'][i%4]}">${esc(x.pria[0]+x.wanita[0])}</i><div><b>${esc(x.pria)} &amp; ${esc(x.wanita)}</b><small>${esc(x.slug)} · ${x.published?'Terbit':'Draft'} · ${x.lunas?'Lunas':'Belum bayar'}${x.aktif_sampai?' · s.d. '+esc(x.aktif_sampai):''}</small></div></div>
+    d.innerHTML=`<div class="kepala"><i style="background:${['#2b8bff','#1f63f5','#1747e6','#4b3df0'][i%4]}">${esc(x.pria[0]+x.wanita[0])}</i><div><b>${esc(x.pria)} &amp; ${esc(x.wanita)}</b><small>${esc(x.slug)} · ${x.published?'Terbit':'Draft'} · ${x.lunas?'Lunas':'Belum bayar'}${x.aktif_sampai?' · s.d. '+esc(x.aktif_sampai):''}</small></div></div>
     <details><summary>${h} hadir, ${n-h} tidak hadir</summary>${x.rsvps.map(r=>`<p><button type="button" class="ib hk" aria-label="Hapus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>${esc(r.nama)}: ${r.hadir?'hadir':'tidak hadir'}<br>${esc(r.pesan)}</p>`).join('')}</details>
     <div class="aksi baris"><button class="" aria-label="Edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>Edit</button><button class="" aria-label="Salin link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Link</button><button class="" aria-label="Rekap client"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4M8 12h8M8 16h5"/></svg>Rekap</button><button class="" aria-label="Duplikat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>Duplikat</button><button class="hapus" aria-label="Hapus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Hapus</button></div>`;
     const [a,b,c,dup,z]=d.querySelectorAll('.aksi button');
@@ -522,7 +529,6 @@ async function admin(edit,tab){
   const bacaGaya=()=>Object.fromEntries([...PILIHAN.map(([k])=>[k,$('g_'+k).value]),...GESER.map(([k])=>[k,+$('g_'+k).value])]);
   app.querySelectorAll('[data-buka]').forEach(t=>t.onclick=()=>{t.hidden=true;app.querySelector(`[data-blok="${t.dataset.buka}"]`).hidden=false});
   app.querySelectorAll('[data-tutup]').forEach(t=>t.onclick=()=>{const k=t.dataset.tutup,d=app.querySelector(`[data-blok="${k}"]`);d.querySelectorAll('input').forEach(e=>e.value='');d.hidden=true;app.querySelector(`[data-buka="${k}"]`).hidden=false});
-  app.querySelectorAll('[data-kaca]').forEach(t=>t.oninput=()=>{const v=bacaKaca(),k=t.dataset.kaca;v[k]=k==='kaca'?t.value/100:+t.value;pasangKaca(v);try{localStorage.setItem('kaca',JSON.stringify(v))}catch{}});
   const bacaResepsi=()=>({waktu:$('rw').value,tempat:$('rt').value,maps:$('rm').value});
   const bacaHadiah=()=>({rek:[2,3].map(n=>({bank:$('bank'+n).value,norek:$('norek'+n).value,an:$('an'+n).value})),kirim:{nama:$('kn').value,hp:$('khp').value,alamat:$('kal').value}});
   const lokalFile=new Map(),urlFile=f=>{if(!lokalFile.has(f))lokalFile.set(f,URL.createObjectURL(f));return lokalFile.get(f)};
