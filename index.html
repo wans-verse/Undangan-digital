@@ -17,6 +17,16 @@ section{margin:22px 0;padding:22px 16px;border:1px solid var(--g);border-radius:
 .cd{display:flex;gap:8px;justify-content:center}.cd div{background:var(--d);color:#fff;border-radius:14px;padding:8px;width:70px}.cd b{display:block;font-size:1.5rem}
 #mus{position:fixed;right:14px;bottom:14px;width:48px;height:48px;padding:0;z-index:8}
 .item{border-top:1px solid #c9d2c6;padding:12px 0;text-align:left}label{display:block;text-align:left}label input[type=checkbox]{width:auto}
+.cover,section.gelap{background:linear-gradient(160deg,#4a2438,#24121f);color:#f6e7d3}
+section.gelap{border-radius:48% 48% 0 0/60px 60px 0 0;margin:30px -18px;padding:60px 24px 34px}
+.mono{border:2px solid #e2c48f;border-radius:99px;padding:30px 34px;font:3.5rem/1.3 'Cormorant Garamond',serif;animation:naik 4s ease-in-out infinite alternate}
+.dekor{position:fixed;width:150px;pointer-events:none;z-index:10;animation:goyang 5s ease-in-out infinite alternate}
+.kiri{left:-20px;bottom:-10px;transform-origin:bottom left}.kanan{right:-20px;top:-10px;transform-origin:top right;scale:-1 -1}
+.debu{position:fixed;top:-12px;width:8px;height:8px;border-radius:50%;background:#e2c48f;opacity:.6;pointer-events:none;z-index:11;animation:jatuh linear infinite}
+.rv{opacity:0;transform:translateY(40px);transition:1s}.rv.on{opacity:1;transform:none}
+summary{cursor:pointer;padding:12px;border-radius:30px;background:#e2c48f;color:#24121f}
+@keyframes goyang{from{rotate:-4deg}to{rotate:6deg}}@keyframes naik{to{translate:0 -14px}}@keyframes jatuh{to{translate:30px 105vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main id="app">Memuat…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -32,17 +42,25 @@ async function undangan(slug){
   const {data:u}=await db.from('invitations').select().eq('slug',slug).eq('published',true).maybeSingle();
   if(!u)return app.textContent='Undangan tidak ditemukan.';
   const nama=`${esc(u.pria)} &amp; ${esc(u.wanita)}`;
-  app.innerHTML=`<div class="cover" id="cv"><p>The Wedding of</p><h1>${nama}</h1><p>Kepada Yth.<br><b>${esc(q.get('to')||'Tamu Undangan')}</b></p><button id="buka">Buka Undangan</button></div>
+  app.innerHTML=`<div class="cover" id="cv"><div class="mono">${esc(u.pria[0])}<hr>${esc(u.wanita[0])}</div><p>The Wedding of</p><h1>${nama}</h1><p>Kepada Yth.<br><b>${esc(q.get('to')||'Tamu Undangan')}</b></p><button id="buka">Buka Undangan</button></div>
   <p>The Wedding of</p><h1>${nama}</h1>${u.foto?`<img class="foto" src="${esc(u.foto)}" alt="Foto mempelai">`:''}
   <p>Dengan memohon rahmat Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari bahagia kami.</p>
+  <section class="gelap"><h1>${esc(u.lengkap_wanita||u.wanita)}</h1><p>${esc(u.ortu_wanita)}</p><h2>&amp;</h2><h1>${esc(u.lengkap_pria||u.pria)}</h1><p>${esc(u.ortu_pria)}</p>${u.kutipan?`<p><i>${esc(u.kutipan)}</i></p>`:''}</section>
   <section><h2>Menuju hari bahagia</h2><div class="cd" id="cd"></div></section>
-  <section><h2>Acara</h2><p><b>${esc(tgl(u.waktu))}</b><br>${esc(u.tempat)}</p>${/^https:\/\//.test(u.maps)?`<a class="btn" target="_blank" rel="noopener" href="${esc(u.maps)}">Buka Google Maps</a>`:''}</section>
+  <section><h2>Akad nikah</h2><p><b>${esc(tgl(u.waktu))}</b><br>${esc(u.tempat)}</p>${/^https:\/\//.test(u.maps)?`<a class="btn" target="_blank" rel="noopener" href="${esc(u.maps)}">Buka Google Maps</a>`:''}</section>
+  ${u.resepsi?`<section><h2>Resepsi</h2><p style="white-space:pre-line">${esc(u.resepsi)}</p></section>`:''}
   ${u.galeri?.length?`<h2>Galeri</h2><div class="grid">${u.galeri.map(x=>`<img src="${esc(x)}" alt="Galeri">`).join('')}</div>`:''}
-  ${u.qr||u.rekening?`<section><h2>Kirim hadiah</h2><p>Bagi yang berhalangan hadir, tanda kasih dapat dikirim lewat:</p>${u.qr?`<img src="${esc(u.qr)}" alt="QR code transfer" width="240">`:''}${u.rekening?`<p>${esc(u.rekening)}</p><button id="salin">Salin nomor</button>`:''}</section>`:''}
+  ${u.qr||u.rekening?`<section class="gelap"><h2>Amplop digital</h2><details><summary>Kirim hadiah</summary><p>Bagi yang berhalangan hadir, tanda kasih dapat dikirim lewat:</p>${u.qr?`<img src="${esc(u.qr)}" alt="QR code transfer" width="240">`:''}${u.rekening?`<p>${esc(u.rekening)}</p><button id="salin">Salin nomor</button>`:''}</details></section>`:''}
   ${u.musik?`<audio id="au" src="${esc(u.musik)}" loop></audio><button id="mus" aria-label="Putar atau jeda musik">♫</button>`:''}
   <h2>Konfirmasi kehadiran</h2><form id="f"><input id="n" placeholder="Nama" required maxlength="80" value="${esc(q.get('to'))}">
   <select id="h"><option value="true">Hadir</option><option value="false">Tidak hadir</option></select>
-  <textarea id="p" placeholder="Ucapan dan doa" maxlength="500"></textarea><button>Kirim konfirmasi</button></form>`;
+  <textarea id="p" placeholder="Ucapan dan doa" maxlength="500"></textarea><button>Kirim konfirmasi</button></form><h2>Ucapan dan doa</h2><div id="uc"></div>`;
+  const muat=async()=>{const {data}=await db.rpc('ucapan',{s:u.slug});const r=data||[];
+    $('uc').innerHTML=`<p>${r.filter(x=>x.hadir).length} hadir, ${r.filter(x=>!x.hadir).length} tidak hadir</p>`+r.map(x=>`<div class="item"><b>${esc(x.nama)}</b> (${x.hadir?'hadir':'tidak hadir'})<br>${esc(x.pesan)}</div>`).join('')};
+  muat();
+  app.insertAdjacentHTML('beforeend','<img class="dekor kiri" src="bunga.png" alt="" onerror="this.remove()"><img class="dekor kanan" src="bunga.png" alt="" onerror="this.remove()">'+Array.from({length:18},()=>`<i class="debu" style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*9}s"></i>`).join(''));
+  const io=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&e.target.classList.add('on')));
+  app.querySelectorAll('section,h2,.foto,.grid img').forEach(e=>{e.classList.add('rv');io.observe(e)});
   const au=$('au');
   $('buka').onclick=()=>{$('cv').remove();scrollTo(0,0);au?.play()};
   if(au)$('mus').onclick=()=>au.paused?au.play():au.pause();
@@ -52,7 +70,7 @@ async function undangan(slug){
   hitung();setInterval(hitung,1000);
   $('f').onsubmit=async e=>{e.preventDefault();
     const {error}=await db.from('rsvps').insert({invitation_id:u.id,nama:$('n').value,hadir:$('h').value==='true',pesan:$('p').value});
-    if(error)alert('Gagal mengirim: '+error.message);else $('f').textContent='Terima kasih, konfirmasi terkirim.';};
+    if(error)alert('Gagal mengirim: '+error.message);else{$('f').textContent='Terima kasih, konfirmasi terkirim.';muat()}};
 }
 
 async function rekap(kode){
@@ -91,6 +109,7 @@ async function admin(edit){
   <input id="waktu" type="datetime-local" required value="${lokal}"><textarea id="tempat" placeholder="Tempat acara" required>${esc(u.tempat)}</textarea>
   <input id="maps" type="url" placeholder="Link Google Maps" value="${esc(u.maps)}">
   <input id="rek" placeholder="Rekening, contoh: BCA 1234567890 a.n. Irawan" value="${esc(u.rekening)}">
+  <textarea id="lengkap_wanita" placeholder="Nama lengkap wanita">${esc(u.lengkap_wanita)}</textarea><textarea id="ortu_wanita" placeholder="Orang tua wanita, contoh: Putri dari Bapak A dan Ibu B">${esc(u.ortu_wanita)}</textarea><textarea id="lengkap_pria" placeholder="Nama lengkap pria">${esc(u.lengkap_pria)}</textarea><textarea id="ortu_pria" placeholder="Orang tua pria">${esc(u.ortu_pria)}</textarea><textarea id="resepsi" placeholder="Resepsi: hari, jam, tempat">${esc(u.resepsi)}</textarea><textarea id="kutipan" placeholder="Kutipan atau ayat">${esc(u.kutipan)}</textarea>
   <label>QR code transfer<input id="qr" type="file" accept="image/*"></label><label>Musik (MP3)<input id="musik" type="file" accept="audio/*"></label>
   <label>Foto mempelai<input id="foto" type="file" accept="image/*"></label><label>Galeri (maks. 8)<input id="gal" type="file" accept="image/*" multiple></label>
   <label><input id="pub" type="checkbox" ${u.published?'checked':''}> Terbitkan</label><button id="ok">Simpan undangan</button></form>
@@ -111,7 +130,7 @@ async function admin(edit){
   $('f').onsubmit=async e=>{e.preventDefault();$('ok').disabled=true;
     try{
       if($('gal').files.length>8)throw new Error('Galeri maksimal 8 foto');
-      const row={slug:$('slug').value,pria:$('pria').value,wanita:$('wanita').value,waktu:new Date($('waktu').value).toISOString(),tempat:$('tempat').value,published:$('pub').checked,maps:$('maps').value,rekening:$('rek').value};
+      const row={slug:$('slug').value,pria:$('pria').value,wanita:$('wanita').value,waktu:new Date($('waktu').value).toISOString(),tempat:$('tempat').value,published:$('pub').checked,maps:$('maps').value,rekening:$('rek').value,lengkap_wanita:$('lengkap_wanita').value,ortu_wanita:$('ortu_wanita').value,lengkap_pria:$('lengkap_pria').value,ortu_pria:$('ortu_pria').value,resepsi:$('resepsi').value,kutipan:$('kutipan').value};
       for(const k of ['qr','musik'])if($(k).files[0])row[k]=await upload($(k).files[0]);
       if($('foto').files[0])row.foto=await upload($('foto').files[0]);
       if($('gal').files.length)row.galeri=await Promise.all([...$('gal').files].map(upload));
