@@ -110,6 +110,67 @@ footer{margin-top:40px;font-size:.85rem;opacity:.8}
 .dlg[open]{animation:muncul .18s ease-out}@keyframes muncul{from{opacity:0;scale:.94}}
 .toast{position:fixed;left:50%;bottom:100px;translate:-50% 0;z-index:50;max-width:85vw;width:max-content;padding:12px 20px;border-radius:30px;background:#2b2350;color:#fff;font-size:.9rem;text-align:center;box-shadow:0 10px 30px #0004}
 .adm .item .aksi button.wa{grid-column:1/-1;background:#1f9d4c;color:#fff;padding:13px}
+
+/* Animasi */
+.cover{transition:opacity .9s,translate .9s}.cover.pergi{opacity:0;translate:0 -100%;pointer-events:none}
+.rv{opacity:0;transform:scale(.6) translateY(30px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.3,1)}.rv.on{opacity:1;transform:none}
+.cover .dekor,.hero .dekor,section.gelap .dekor{opacity:0;transition:translate 1.6s cubic-bezier(.2,.8,.3,1),opacity 1.2s}
+.dekor.kiri{translate:-90px 60px}.dekor.kanan{translate:90px -60px}
+.muncul>.dekor{opacity:1!important;translate:0 0}
+.ombak{display:none}
+section.gelap{border:0;border-radius:0;padding:76px 24px 70px}
+section.gelap::before,section.gelap::after,.hero::after{content:"";position:absolute;left:0;right:0;height:44px;z-index:1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23fbfaf6' fill-opacity='1' d='M0 0H200V18C150 0 150 36 100 18S50 0 0 18Z'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23fbfaf6' fill-opacity='.4' d='M0 0H200V28C150 10 150 46 100 28S50 10 0 28Z'/%3E%3C/svg%3E");background-size:420px 100%,300px 100%;animation:ombak 9s linear infinite}
+section.gelap::before{top:-1px}section.gelap::after{bottom:-1px;scale:1 -1}
+section.penutup::after{display:none}.hero::after{bottom:-1px;scale:1 -1}
+@keyframes ombak{to{background-position:420px 0,-300px 0}}
+.buka .hero>img:first-child:not(.dekor){animation:dekat 3s ease-out both}@keyframes dekat{from{scale:1.18}}
+.hero{overflow:hidden}
+
+/* Lembaran kertas */
+.und{padding-bottom:0;font-size:.82rem;line-height:1.75}
+.und p{margin:8px 0}
+.und h1{font-size:2.3rem;font-weight:400;margin:6px 0}
+.und h2{font:400 1.75rem/1.4 'Great Vibes',cursive;margin:6px 0 10px}
+.und input,.und textarea,.und button,.und .btn{font-size:.82rem;padding:11px 14px}
+.und .cover h1{font-size:2.3rem}.und .mono{font-size:2.4rem;padding:22px 28px}
+.und .hero{margin-bottom:0}
+.lembar{position:relative;margin:0 -18px;padding:30px 30px 56px;background:#fbfaf6;color:#3a2230}
+.lembar.gelap{background:#2c1522;color:#f6e7d3}
+.lembar::before{content:"";position:absolute;left:0;right:0;top:-39px;height:40px;z-index:1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23fbfaf6' fill-opacity='1' d='M0 40V24C18 15 34 28 56 22S88 12 112 26S150 33 168 21S192 17 200 24V40Z'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23fbfaf6' fill-opacity='.45' d='M0 40V15C18 6 34 19 56 13S88 3 112 17S150 24 168 12S192 8 200 15V40Z'/%3E%3C/svg%3E");background-size:460px 100%,330px 100%;animation:ombak 12s linear infinite;filter:drop-shadow(0 -3px 4px #0002)}
+.lembar.gelap::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%232c1522' fill-opacity='1' d='M0 40V24C18 15 34 28 56 22S88 12 112 26S150 33 168 21S192 17 200 24V40Z'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%232c1522' fill-opacity='.45' d='M0 40V15C18 6 34 19 56 13S88 3 112 17S150 24 168 12S192 8 200 15V40Z'/%3E%3C/svg%3E")}
+@keyframes ombak{to{background-position:460px 0,-330px 0}}
+.hero::after{display:none}
+.und .cd div{width:56px;padding:6px 0;border-radius:10px;font-size:.68rem;background:#f0dfd3;color:#4a2438}.und .cd b{font-size:1.15rem}
+.und .acara{margin:16px 0;padding:24px 16px;border:0;border-radius:18px;background:linear-gradient(160deg,#4a2438,#2c1522);color:#f6e7d3;box-shadow:0 12px 26px #2c152240}
+.und .acara .btn{width:auto;display:inline-block;background:#f0dfd3;color:#4a2438;border-radius:30px;padding:8px 18px}
+.und .penutup{padding-bottom:40px!important;margin-bottom:0!important}
+.und .bulat{width:180px;height:180px}
+.und .hitung div{width:90px;padding:8px;border-radius:14px}.und .hitung b{font-size:1.4rem}
+
+/* Bunga berlapis */
+.dekor.d1{width:170px;animation-duration:6s}.dekor.d2{width:120px;animation-duration:4s;animation-delay:-2s}
+.dekor.m1{width:66px;animation-duration:3.5s}.dekor.m2{width:44px;animation-duration:2.8s;animation-delay:-1s}
+.dekor.kiri.d2{left:28px;bottom:-30px}.dekor.kanan.d2{right:28px;top:-30px}
+.dekor.kiri.m1{left:6px;bottom:34px}.dekor.kanan.m1{right:6px;top:34px}
+.dekor.kiri.m2{left:66px;bottom:6px}.dekor.kanan.m2{right:66px;top:6px}
+.und .btn.simpan{width:auto;display:inline-block;border-radius:30px;padding:9px 22px}
+
+/* Ukuran & posisi bunga, kartu, bingkai */
+.dekor{width:36%;max-width:165px;pointer-events:none}
+.dekor.kiri{left:-30px;bottom:-24px;transform:rotate(8deg)}.dekor.kanan{right:-30px;top:-24px;transform:rotate(8deg)}
+.dekor.d1{width:38%;max-width:175px}.dekor.d2{width:22%;max-width:100px}
+.dekor.m1{width:17%;max-width:74px}.dekor.m2{width:11%;max-width:48px}
+.dekor.kiri.d1{left:-40px;transform:rotate(-15deg)}.dekor.kanan.d1{right:-40px;transform:rotate(-15deg)}
+.dekor.kiri.d2{left:-18px;bottom:52px;transform:rotate(15deg)}.dekor.kanan.d2{right:-18px;top:52px;transform:rotate(15deg)}
+.dekor.kiri.m1{left:-10px;bottom:30px}.dekor.kanan.m1{right:-10px;top:30px}
+.dekor.kiri.m2{left:52px;bottom:-6px}.dekor.kanan.m2{right:52px;top:-6px}
+.und .acara{border:1px solid #ffffffb3;border-radius:20px;box-shadow:0 10px 30px -5px #0000004d;padding:20px}
+.und .acara h2{color:#daab7f;font-size:2.1rem}
+.und .cover{justify-content:flex-start;padding:0 30px 30px}
+.und .mono{width:160px;height:240px;margin:auto 0 24px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:999px;line-height:1.2;font-size:3.4rem;flex:none;box-shadow:0 3px 17px #00000052}
+.und .mono hr{width:54%;border:0;border-top:1px solid #e2c48f;margin:6px 0}
+.und .cover h1{font-size:2.6rem}.und .cover>button{margin-bottom:6vh}
+.und .bulat{width:205px;height:205px;object-position:top center;border:3px solid #e2c48f;padding:4px}
 </style></head><body><main id="app">Memuat…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -147,36 +208,57 @@ function tautanWA(baris,x){
   const teks=`Assalamu'alaikum Wr. Wb.\nBismillahirrahmanirrahim.\n\nYth. ${n},\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:\n\n*${x.pria} & ${x.wanita}*\n\nInfo lengkap acara ada di link undangan berikut:\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\nWassalamu'alaikum Wr. Wb.\nTerima kasih.`;
   return {nama:n,url:'https://wa.me/'+hp+'?text='+encodeURIComponent(teks)}}
 
+// Tautan "Save The Date" ke Google Calendar
+function kalender(u){
+  const f=t=>new Date(t).toISOString().replace(/[-:]|\.\d{3}/g,''),m=new Date(u.waktu).getTime();
+  return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:`Pernikahan ${u.pria} & ${u.wanita}`,dates:f(m)+'/'+f(m+2*36e5),location:u.tempat||''})}
+
+// Bunga & daun tambahan (digambar sendiri, SVG)
+const svg=isi=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${isi}</svg>`);
+const putar=(n,el)=>Array.from({length:n},(_,i)=>el(i)).join('');
+const DAUN=(c)=>svg(`<path d="M2 98Q35 70 80 20" fill="none" stroke="${c}" stroke-width="1.5"/>`+putar(6,i=>{const x=14+i*12,y=87-i*12.5;return `<g transform="translate(${x} ${y})" fill="${c}" opacity="${.95-i*.05}"><path d="M0 0Q-4-20 6-26Q14-14 0 0Z"/><path d="M0 0Q20-4 26 6Q14 14 0 0Z"/></g>`}));
+const MEKAR=(c)=>svg(putar(6,i=>`<ellipse cx="50" cy="28" rx="16" ry="23" fill="${c}" opacity=".9" transform="rotate(${i*60} 50 50)"/>`)+putar(6,i=>`<ellipse cx="50" cy="37" rx="9" ry="14" fill="#fff" opacity=".3" transform="rotate(${i*60+30} 50 50)"/>`)+'<circle cx="50" cy="50" r="9" fill="#d9b06a"/>');
+
 async function undangan(slug){
   const {data:u}=await db.from('invitations').select().eq('slug',slug).eq('published',true).maybeSingle();
   if(!u)return app.textContent='Undangan tidak ditemukan.';
   const nama=`${esc(u.pria)} &amp; ${esc(u.wanita)}`;
   app.innerHTML=`<div class="cover" id="cv"><div class="mono">${esc(u.pria[0])}<hr>${esc(u.wanita[0])}</div><p>The Wedding of</p><h1>${nama}</h1><p>Kepada Yth.<br><b>${esc(q.get('to')||'Tamu Undangan')}</b></p><button id="buka">Buka Undangan</button></div>
   <div class="hero">${u.foto?`<img src="${esc(u.foto)}" alt="Foto mempelai">`:''}<svg class="ombak" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5Q25 0 50 5T100 4V10H0Z"/></svg></div>
-  <p>The Wedding of</p><h1>${nama}</h1>
-  <p>Dengan memohon rahmat Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari bahagia kami.</p>
-  <section class="gelap"><h1>${esc(u.lengkap_wanita||u.wanita)}</h1><p>${esc(u.ortu_wanita)}</p><h2>&amp;</h2><h1>${esc(u.lengkap_pria||u.pria)}</h1><p>${esc(u.ortu_pria)}</p>${u.kutipan?`<p><i>${esc(u.kutipan)}</i></p>`:''}</section>
-  <section><h2>Menuju hari bahagia</h2><div class="cd" id="cd"></div></section>
-  <section><h2>Akad nikah</h2><p><b>${esc(tgl(u.waktu))}</b><br>${esc(u.tempat)}</p>${/^https:\/\//.test(u.maps)?`<a class="btn" target="_blank" rel="noopener" href="${esc(u.maps)}">Buka Google Maps</a>`:''}</section>
-  ${u.resepsi?`<section><h2>Resepsi</h2><p style="white-space:pre-line">${esc(u.resepsi)}</p></section>`:''}
-  ${u.galeri?.length?`<h2>Galeri</h2><div class="grid">${u.galeri.map(x=>`<img src="${esc(x)}" alt="Galeri">`).join('')}</div>`:''}
-  ${u.qr||u.norek||u.rekening?`<section class="gelap"><h2>Amplop digital</h2><details><summary>Kirim hadiah</summary><p>Bagi yang berhalangan hadir, tanda kasih dapat dikirim lewat:</p>${u.qr?`<img src="${esc(u.qr)}" alt="QR code transfer" width="240">`:''}${u.norek||u.rekening?`<p>${u.norek?`${esc(u.bank)}<br><b style="font-size:1.5rem">${esc(u.norek)}</b><br>a.n. ${esc(u.an)}`:esc(u.rekening)}</p><button id="salin">Salin nomor</button>`:''}</details></section>`:''}
+  <div class="lembar"><p>The Wedding of</p><h1>${nama}</h1><div class="cd" id="cd"></div><p>${esc(tgl(u.waktu))}</p><a class="btn simpan" target="_blank" rel="noopener" href="${esc(kalender(u))}">Save The Date</a></div>
+  <div class="lembar"><h2>Assalamu'alaikum Wr. Wb.</h2><p>Dengan memohon rahmat Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari bahagia kami.</p>
+  <h1>${esc(u.lengkap_wanita||u.wanita)}</h1><p>${esc(u.ortu_wanita)}</p><h2>&amp;</h2><h1>${esc(u.lengkap_pria||u.pria)}</h1><p>${esc(u.ortu_pria)}</p>${u.kutipan?`<p><i>${esc(u.kutipan)}</i></p>`:''}</div>
+  <div class="lembar"><section class="acara"><h2>Akad Nikah</h2><p><b>${esc(tgl(u.waktu))}</b><br>${esc(u.tempat)}</p>${/^https:\/\//.test(u.maps)?`<a class="btn" target="_blank" rel="noopener" href="${esc(u.maps)}">Buka Google Maps</a>`:''}</section>
+  ${u.resepsi?`<section class="acara"><h2>Resepsi</h2><p style="white-space:pre-line">${esc(u.resepsi)}</p></section>`:''}</div>
+  ${u.galeri?.length?`<div class="lembar"><h2>Galeri</h2><div class="grid">${u.galeri.map(x=>`<img src="${esc(x)}" alt="Galeri">`).join('')}</div></div>`:''}
+  ${u.qr||u.norek||u.rekening?`<div class="lembar"><h2>Amplop Digital</h2><details><summary>Kirim hadiah</summary><p>Bagi yang berhalangan hadir, tanda kasih dapat dikirim lewat:</p>${u.qr?`<img src="${esc(u.qr)}" alt="QR code transfer" width="240">`:''}${u.norek||u.rekening?`<p>${u.norek?`${esc(u.bank)}<br><b style="font-size:1.5rem">${esc(u.norek)}</b><br>a.n. ${esc(u.an)}`:esc(u.rekening)}</p><button id="salin">Salin nomor</button>`:''}</details></div>`:''}
   ${u.musik?`<audio id="au" src="${esc(u.musik)}" loop></audio><button id="mus" aria-label="Putar atau jeda musik">♫</button>`:''}
-  <h2>Konfirmasi kehadiran</h2><form id="f"><input id="n" placeholder="Nama" required maxlength="80" value="${esc(q.get('to'))}">
+  <div class="lembar rsvp"><h2>Konfirmasi Kehadiran</h2><form id="f"><input id="n" placeholder="Nama" required maxlength="80" value="${esc(q.get('to'))}">
   <div class="pilih"><label><input type="radio" name="h" id="hy" checked><span><i class="ic">✓</i>Hadir</span></label><label><input type="radio" name="h"><span><i class="ic x">✕</i>Tidak hadir</span></label></div>
-  <textarea id="p" placeholder="Ucapan dan doa" maxlength="500"></textarea><button>Kirim konfirmasi</button></form><h2>Ucapan dan doa</h2><div id="uc"></div>
-  <section class="gelap penutup">${u.foto?`<img class="bulat" src="${esc(u.foto)}" alt="">`:''}<p>Merupakan kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Atas kehadiran dan doanya, kami ucapkan terima kasih.</p><h1>${nama}</h1><footer>Made with ❤ by WansVerse</footer></section>`;
+  <textarea id="p" placeholder="Ucapan dan doa" maxlength="500"></textarea><button>Kirim konfirmasi</button></form><h2>Ucapan dan doa</h2><div id="uc"></div></div>
+  <div class="lembar penutup">${u.foto?`<img class="bulat" src="${esc(u.foto)}" alt="">`:''}<p>Merupakan kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Atas kehadiran dan doanya, kami ucapkan terima kasih.</p><h2>Wassalamu'alaikum Wr. Wb.</h2><h1>${nama}</h1><footer>Made with ❤ by WansVerse</footer></div>`;
   const muat=async()=>{const {data}=await db.rpc('ucapan',{s:u.slug});const r=data||[];
     $('uc').innerHTML=`<div class="hitung"><div><b>${r.filter(x=>x.hadir).length}</b>Hadir</div><div class="no"><b>${r.filter(x=>!x.hadir).length}</b>Tidak Hadir</div></div>`+r.map(x=>`<div class="ucap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#4a2438"/><circle cx="12" cy="9" r="4" fill="#fff"/><path d="M5 20q0-6 7-6t7 6q-7 6-14 0" fill="#fff"/></svg><div><b>${esc(x.nama)}</b> <span class="${x.hadir?'':'no'}">● ${x.hadir?'Hadir':'Tidak Hadir'}</span><small>${x.dibuat?new Date(x.dibuat).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):''}</small><p>${esc(x.pesan)}</p></div></div>`).join('')};
   muat();
-  const hs=`<img class="dekor kiri" src="${esc(u.hiasan||'bunga.png')}" alt="" onerror="this.remove()"><img class="dekor kanan" src="${esc(u.hiasan||'bunga.png')}" alt="" onerror="this.remove()">`;
-  app.querySelectorAll('.cover,.hero,section.gelap').forEach(e=>e.insertAdjacentHTML('beforeend',hs));
+  app.classList.add('und');
+  app.querySelectorAll('.lembar').forEach((e,i)=>e.classList.toggle('gelap',e.matches('.penutup')||(!e.matches('.rsvp')&&i%2===1)));
+  const lapis=(kelas,src)=>`<img class="dekor ${kelas}" src="${src}" alt="">`;
+  const tambahan=['kiri','kanan'].map(k=>lapis(k+' d1',DAUN('#6f8f8a'))+lapis(k+' d2',DAUN('#b8975a'))).join('');
+  const mekar=['kiri','kanan'].map(k=>lapis(k+' m1',MEKAR('#c9798f'))+lapis(k+' m2',MEKAR('#e3a9a0'))).join('');
+  const hs=tambahan+`<img class="dekor kiri" src="${esc(u.hiasan||'bunga.png')}" alt="" onerror="this.remove()"><img class="dekor kanan" src="${esc(u.hiasan||'bunga.png')}" alt="" onerror="this.remove()">`+mekar;
+  app.querySelectorAll('.cover,.hero,.lembar.gelap').forEach(e=>e.insertAdjacentHTML('beforeend',hs));
   app.insertAdjacentHTML('beforeend',Array.from({length:18},()=>`<i class="debu" style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*9}s"></i>`).join(''));
   const io=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&e.target.classList.add('on')));
-  app.querySelectorAll('section,h2,.foto,.grid img').forEach(e=>{e.classList.add('rv');io.observe(e)});
+  const isi=app.querySelectorAll('.lembar>:not(.dekor):not(.grid),.grid img');
+  isi.forEach((e,i)=>{e.classList.add('rv');e.style.transitionDelay=i%4*.12+'s'});
+  const bunga=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting&&e.target.classList.add('muncul')));
+  setTimeout(()=>$('cv')?.classList.add('muncul'),100);
   const au=$('au');
-  $('buka').onclick=()=>{$('cv').remove();scrollTo(0,0);au?.play()};
-  if(au)$('mus').onclick=()=>au.paused?au.play():au.pause();
+  $('buka').onclick=()=>{const c=$('cv');scrollTo(0,0);au?.play();c.classList.add('pergi');app.classList.add('buka');setTimeout(()=>c.remove(),900);
+    setTimeout(()=>{isi.forEach(e=>io.observe(e));app.querySelectorAll('.hero,.lembar.gelap').forEach(e=>bunga.observe(e))},500)};
+  if(au){$('mus').onclick=()=>au.paused?au.play():au.pause();
+    let lanjut=false;document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){lanjut=!au.paused;au.pause()}else if(lanjut)au.play().catch(()=>{})})}
   if($('salin'))$('salin').onclick=()=>salin((u.norek||u.rekening).replace(/[^0-9]/g,''),'Nomor tersalin');
   const hitung=()=>{const t=Math.max(0,new Date(u.waktu)-Date.now())/1000;
     $('cd').innerHTML=[['Hari',t/86400],['Jam',t/3600%24],['Menit',t/60%60],['Detik',t%60]].map(([l,v])=>`<div><b>${Math.floor(v)}</b>${l}</div>`).join('')};
