@@ -234,6 +234,11 @@ button:active,.btn:active,summary:active,.ikon a:active,.pilih label:active span
 @media(prefers-reduced-motion:reduce){button,.btn,summary{transition:none}.adm details[open]>*{animation:none!important}}
 .adm:has(.masuk){background:#f3f3f7}
 .adm .item .aksi.baris button{background:none;box-shadow:none}
+.adm:not(:has(.masuk)){background:radial-gradient(circle at 92% 6%,#ffb3c7 0,transparent 38%),radial-gradient(circle at 0 32%,#a9c8ff 0,transparent 45%),radial-gradient(circle at 85% 68%,#c9a9ff 0,transparent 45%),radial-gradient(circle at 10% 96%,#ffd3a8 0,transparent 40%),#eef0f8;background-attachment:fixed}
+.adm:not(:has(.masuk)) #cari,.adm:not(:has(.masuk)) .kartu,.adm:not(:has(.masuk)) .item,.adm:not(:has(.masuk)) .tiles:not(.tiga),.adm:not(:has(.masuk)) button.soft,.adm:not(:has(.masuk)) input:not([type=range]):not([type=checkbox]):not([type=radio]),.adm:not(:has(.masuk)) textarea,.adm:not(:has(.masuk)) select,.adm:not(:has(.masuk)) .saring button:not(.on),.adm:not(:has(.masuk)) nav{background-color:rgb(255 255 255/var(--kaca,.55));background-image:none;border:1px solid #ffffffb0;box-shadow:0 8px 28px #3c32781a;backdrop-filter:blur(var(--blur,20px)) saturate(180%);-webkit-backdrop-filter:blur(var(--blur,20px)) saturate(180%)}
+.adm:not(:has(.masuk)) #cari{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d668c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E")}
+.adm:not(:has(.masuk)) nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:436px;border-radius:30px;padding:6px}.adm:not(:has(.masuk)) nav button{border-radius:24px}
+.adm:not(:has(.masuk)) input[type=range]{padding:0;border:0;background:transparent;accent-color:#8b6be8}
 </style></head><body><main id="app"><div class="putar" role="status" aria-label="Memuat"></div></main><script>if(new URLSearchParams(location.search).has('w')||location.search.includes('pratinjau'))document.body.className='tunggu';else document.body.className='adm'</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -404,6 +409,9 @@ const ortu=(anak,t)=>{
   const awal=t.slice(0,t.length-d.length).trim()||anak+' dari';
   return `<p class="ortu">${esc(awal)} ${b.length===2?esc(sapa(b[0],'Bapak'))+'<br>&amp; '+esc(sapa(b[1],'Ibu')):esc(d)}</p>`;
 };
+const bacaKaca=()=>{let v={};try{v=JSON.parse(localStorage.getItem('kaca'))||{}}catch{}return{kaca:.55,blur:20,...v}};
+const pasangKaca=v=>{const r=document.documentElement.style;r.setProperty('--kaca',v.kaca);r.setProperty('--blur',v.blur+'px')};
+pasangKaca(bacaKaca());
 const KADO='<svg class="kd" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C5 7 6 1 12 7c6-6 7 0 0 0"/></svg>';
 function amplop(u){
   const h=u.gaya?.hadiah||{},k=h.kirim||{};
@@ -452,7 +460,8 @@ async function admin(edit,tab){
   const steps=['Mempelai','Acara','Media','Hadiah','Gaya'];
   app.innerHTML=`<header><div><small>Selamat datang</small><h2>${esc(nm)}</h2></div><i class="ava">${esc(nm[0].toUpperCase())}</i></header>
   <div data-v="home"><div class="tiles">${[['Undangan',list.length,'#8b6be8'],['Draft',list.filter(x=>!x.published).length,'#e69a5b'],['Tamu hadir',rs.filter(r=>r.hadir).length,'#5b86e5'],['Tidak hadir',rs.filter(r=>!r.hadir).length,'#ea5b70']].map(([l,v,c])=>`<div style="background:${c}">${l}<b>${v}</b></div>`).join('')}</div>
-    <button id="csv" class="soft">Unduh semua konfirmasi (CSV)</button></div>
+    <button id="csv" class="soft">Unduh semua konfirmasi (CSV)</button>
+    <div class="kartu"><b>Efek kaca</b>${[['kaca','Kepekatan',0,100,100],['blur','Buram',0,40,1]].map(([k,l,a,z,x])=>`<label>${l}<input type="range" data-kaca="${k}" min="${a}" max="${z}" value="${bacaKaca()[k]*x}"></label>`).join('')}</div></div>
   <div data-v="list"><div id="masuk"></div><input id="cari" placeholder="Cari nama atau slug"><div id="l"></div></div>
   <div data-v="form"><button type="button" id="lc" class="soft" ${u.id?'hidden':''}><svg class="kd" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg> Salin link form client</button><div class="steps">${steps.map((n,i)=>`<button type="button" data-s="${i}">${n}</button>`).join('')}</div>
   <form id="f" class="kartu">
@@ -513,6 +522,7 @@ async function admin(edit,tab){
   const bacaGaya=()=>Object.fromEntries([...PILIHAN.map(([k])=>[k,$('g_'+k).value]),...GESER.map(([k])=>[k,+$('g_'+k).value])]);
   app.querySelectorAll('[data-buka]').forEach(t=>t.onclick=()=>{t.hidden=true;app.querySelector(`[data-blok="${t.dataset.buka}"]`).hidden=false});
   app.querySelectorAll('[data-tutup]').forEach(t=>t.onclick=()=>{const k=t.dataset.tutup,d=app.querySelector(`[data-blok="${k}"]`);d.querySelectorAll('input').forEach(e=>e.value='');d.hidden=true;app.querySelector(`[data-buka="${k}"]`).hidden=false});
+  app.querySelectorAll('[data-kaca]').forEach(t=>t.oninput=()=>{const v=bacaKaca(),k=t.dataset.kaca;v[k]=k==='kaca'?t.value/100:+t.value;pasangKaca(v);try{localStorage.setItem('kaca',JSON.stringify(v))}catch{}});
   const bacaResepsi=()=>({waktu:$('rw').value,tempat:$('rt').value,maps:$('rm').value});
   const bacaHadiah=()=>({rek:[2,3].map(n=>({bank:$('bank'+n).value,norek:$('norek'+n).value,an:$('an'+n).value})),kirim:{nama:$('kn').value,hp:$('khp').value,alamat:$('kal').value}});
   const lokalFile=new Map(),urlFile=f=>{if(!lokalFile.has(f))lokalFile.set(f,URL.createObjectURL(f));return lokalFile.get(f)};
