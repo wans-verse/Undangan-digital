@@ -306,16 +306,9 @@ html,body{overscroll-behavior:none}
 
 /* ===== Model bunga ===== */
 #app[data-model=floral] .cover>.dekor,#app[data-model=floral] .hero>.dekor{display:none}
-#app[data-model=floral] .hero>img.fl{height:auto;object-fit:contain}
-.fl{position:absolute;pointer-events:none;opacity:var(--op-bunga,1);max-width:none;margin:0;border-radius:0}
-#app[data-model=floral] .cover>.fl,#app[data-model=floral] .hero>.fl,#app[data-model=floral] .hero+.lembar>.fl{z-index:2;width:46%}
-#app[data-model=floral] img.fl.daun{width:30%}
-#app[data-model=floral] .fl.ka{top:-22px;right:-30px;scale:-1 -1}#app[data-model=floral] .fl.ki{bottom:-20px;left:-30px}
-#app[data-model=floral] .fl.daun.ka{top:52px;right:-28px}#app[data-model=floral] .fl.daun.ki{bottom:56px;left:-26px}
 #app[data-model=floral] .cover{justify-content:center;padding:20px 30px 40px}
 #app[data-model=floral] .cover .mono{position:relative;isolation:isolate;border-width:4px;width:min(52vw,210px,27vh);min-height:min(80vw,320px,42vh);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;font-size:min(4.2rem,8vh);box-shadow:0 14px 34px #0006;margin:0 0 18px}
 #app[data-model=floral] .mono hr{width:64%}
-#app[data-model=floral] .mono .fl{z-index:-1}
 #app[data-model=floral] .mono .a{width:62%;top:-8%;right:-34%;rotate:35deg}
 #app[data-model=floral] .mono .b{width:52%;bottom:2%;left:-12%}
 #app[data-model=floral] .cover button{width:auto;border-radius:99px;padding:11px 26px;margin:10px auto 0}
@@ -323,11 +316,30 @@ html,body{overscroll-behavior:none}
 #app[data-model=floral].buka .debu{background:#fff;box-shadow:0 0 8px 3px #fffc}
 #app[data-model=floral].buka .debu:nth-of-type(3n){width:12px;height:12px}
 #app[data-model=floral].buka .debu:nth-of-type(3n+1){width:7px;height:7px}
-#app[data-model=floral] .hero>img:not(.fl):not(.dekor){height:var(--tinggi,60vh);object-position:50% var(--fokus,30%)}
-#app[data-model=floral] .hero+.lembar{overflow:hidden;background:radial-gradient(ellipse 45% 35% at 105% 45%,#d9b97866,transparent 70%),#fbfaf6}
-#app[data-model=floral] .hero+.lembar>.fl{width:36%}
-#app[data-model=floral] .hero+.lembar>:not(.fl):not(.dekor){position:relative;z-index:3}
+#app[data-model=floral] .hero>img:not(.dekor){height:var(--tinggi,60vh);object-position:50% var(--fokus,30%)}
+#app[data-model=floral] .hero+.lembar{background:radial-gradient(ellipse 45% 35% at 105% 45%,#d9b97866,transparent 70%),#fbfaf6}
+#app[data-model=floral] .hero+.lembar>:not(.pojok):not(.dekor){position:relative;z-index:3}
 #app[data-model=floral] #mus{width:42px;height:42px;border-radius:50%;background:#fbfaf6dd;color:#4a2438;border:1.5px solid #4a2438}
+/* bunga berlapis */
+.pojok{position:absolute;width:54%;aspect-ratio:1;z-index:2;pointer-events:none;opacity:var(--op-bunga,1)}
+.pojok img{position:absolute;margin:0;max-width:none;border-radius:0;object-fit:contain;object-position:left bottom;transform-origin:0 100%;will-change:rotate,scale;animation:ayun 4s ease-in-out infinite alternate}
+.pojok .l1{width:68%;height:68%;left:0;bottom:44%;animation-duration:5.4s;animation-delay:-2s}
+.pojok .l2{width:64%;height:64%;left:46%;bottom:0;animation-duration:4.3s;animation-delay:-1s}
+.pojok .l3{width:82%;height:82%;left:0;bottom:0;animation-duration:3.4s}
+@keyframes ayun{from{rotate:-4deg;scale:1}to{rotate:5deg;scale:1.05}}
+#app[data-model=floral][data-goyang=mati] .pojok img{animation:none}
+#app[data-model=floral] .pojok.ki{left:-5%;bottom:-2%}#app[data-model=floral] .pojok.ka{right:-5%;top:-2%;scale:-1 -1}
+#app[data-model=floral] .hero+.lembar>.pojok{width:40%}
+#app[data-model=floral] .mono .pojok{z-index:-1}
+#app[data-model=floral] .mono .pojok.a{width:84%;top:-12%;right:-46%}
+#app[data-model=floral] .mono .pojok.b{width:66%;left:0;bottom:6%}
+#app[data-model=floral] .cover{transition:opacity 1.4s ease}
+#app[data-model=floral] .cover.pergi{opacity:0;translate:0 0!important;scale:1!important;transform:none!important}
+#app[data-model=floral] .cover .pojok,#app[data-model=floral] .hero .pojok,#app[data-model=floral] .lembar .pojok{transition:translate 1.6s cubic-bezier(.22,.7,.25,1),opacity 1.4s}
+#app[data-model=floral] .cover.pergi>.pojok.ki{translate:-60% 60%}#app[data-model=floral] .cover.pergi>.pojok.ka{translate:60% -60%}
+#app[data-model=floral]:not(.buka) .hero .pojok{translate:50% -50%;opacity:0}
+#app[data-model=floral]:not(.buka) .hero+.lembar>.pojok{translate:-50% 50%;opacity:0}
+#app[data-model=floral].buka .hero .pojok,#app[data-model=floral].buka .hero+.lembar>.pojok{transition-delay:.4s}
 </style></head><body><main id="app"><div class="putar" role="status" aria-label="Memuat"></div></main><script>if(new URLSearchParams(location.search).has('w')||location.search.includes('pratinjau'))document.body.className='tunggu';else document.body.className='adm'</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -578,14 +590,15 @@ async function undangan(slug){
   setTimeout(()=>$('cv')?.classList.add('muncul'),100);
   terapkan(g,u);
   if(g.model==='floral'){
-    const bg=esc(u.hiasan||'bunga.png'),fl=(k,src)=>`<img class="fl ${k}" src="${src}" alt="" onerror="this.remove()">`,
-      ka=fl('daun ka',DAUN('#6f8f8a'))+fl('ka',bg),ki=fl('daun ki',DAUN('#b8975a'))+fl('ki',bg),
+    const bg=esc(u.hiasan||'bunga.png'),
+      lapisan=(k,f,c)=>`<img class="${k}" src="${f}" data-c="${bg}" alt="" onerror="this.onerror=null;this.src=this.dataset.c">`,
+      pojok=k=>`<div class="pojok ${k}">${lapisan('l1','daun1.png')}${lapisan('l2','daun2.png')}${lapisan('l3',bg)}</div>`,
       pasang=(sel,h)=>app.querySelector(sel)?.insertAdjacentHTML('beforeend',h);
-    pasang('.cover',ka+ki);pasang('.hero',ka);pasang('.hero+.lembar',fl('ki',bg));
-    pasang('.cover .mono',fl('a',DAUN('#6f8f8a'))+fl('b',bg));
+    pasang('.cover',pojok('ka')+pojok('ki'));pasang('.hero',pojok('ka'));pasang('.hero+.lembar',pojok('ki'));
+    pasang('.cover .mono',pojok('a')+pojok('b'));
   }
   const au=$('au');
-  $('buka').onclick=()=>{const c=$('cv');scrollTo(0,0);au?.play();c.classList.add('pergi');app.classList.add('buka');setTimeout(()=>c.remove(),900);
+  $('buka').onclick=()=>{const c=$('cv');scrollTo(0,0);au?.play();c.classList.add('pergi');app.classList.add('buka');setTimeout(()=>c.remove(),g.model==='floral'?1500:900);
     setTimeout(()=>{isi.forEach(e=>io.observe(e));app.querySelectorAll('.hero,.lembar.gelap').forEach(e=>bunga.observe(e))},500)};
   if(au){$('mus').onclick=()=>au.paused?au.play():au.pause();au.onplay=au.onpause=()=>$('mus').classList.toggle('mati',au.paused);
     let lanjut=false;document.addEventListener('visibilitychange',()=>{
