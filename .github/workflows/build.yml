@@ -155,7 +155,7 @@ jobs:
           import java.nio.charset.StandardCharsets;
 
           public class MainActivity extends Activity {
-            static final String ALAMAT = "https://wans-verse.github.io/Undangan-digital/";
+            static final String ALAMAT = "https://undangan-wansverse.pages.dev/";
             WebView web;
             ValueCallback<Uri[]> pilih;
 
@@ -169,7 +169,7 @@ jobs:
               web.addJavascriptInterface(this, "Android");
               web.setWebViewClient(new WebViewClient() {
                 @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                  if (!r.isForMainFrame() || "wans-verse.github.io".equals(r.getUrl().getHost())) return false;
+                  if (!r.isForMainFrame() || "undangan-wansverse.pages.dev".equals(r.getUrl().getHost())) return false;
                   try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); }
                   catch (Exception e) { info("Tidak bisa membuka link"); }
                   return true;
