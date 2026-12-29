@@ -516,7 +516,7 @@ async function undangan(slug){
   if(!u)return app.textContent='Undangan tidak ditemukan atau masa aktifnya sudah berakhir.';
   const nama=`${esc(u.pria)} &amp; ${esc(u.wanita)}`;
   document.title=`The Wedding of ${u.pria} & ${u.wanita}`;
-  app.innerHTML=`<div class="cover" id="cv"><div class="mono">${esc(u.pria[0])}<hr>${esc(u.wanita[0])}</div><p>The Wedding of</p><h1>${nama}</h1><p>Kepada Yth.<br><b>${esc(q.get('to')||'Tamu Undangan')}</b></p><button id="buka">Buka Undangan</button></div>
+  app.innerHTML=`<div class="cover" id="cv"><div class="mono">${esc(u.pria[0])}<hr>${esc(u.wanita[0])}</div><p>The Wedding of</p><h1>${nama}</h1><p>Kepada Yth.<br><b>${esc(q.get('to')||'Tamu Undangan')}</b></p><button id="buka"><svg class="kd" style="margin-right:8px" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v11H3zM3 10l9 6 9-6"/></svg>Buka Undangan</button></div>
   <div class="hero">${u.foto?`<img src="${esc(u.foto)}" alt="Foto mempelai">`:''}<svg class="ombak" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5Q25 0 50 5T100 4V10H0Z"/></svg></div>
   <div class="lembar"><p>The Wedding of</p><h1>${nama}</h1><div class="cd" id="cd"></div><p>${esc(tgl(u.waktu))}</p><button type="button" class="btn simpan" onclick="document.querySelector('.acara').parentElement.scrollIntoView({behavior:'smooth'})">Save The Date</button></div>
   <div class="lembar"><h2>Assalamu'alaikum Wr. Wb.</h2><p>Dengan memohon rahmat Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari bahagia kami.</p>
