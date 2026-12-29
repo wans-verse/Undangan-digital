@@ -321,18 +321,20 @@ html,body{overscroll-behavior:none}
 #app[data-model=floral] .hero+.lembar>:not(.pojok):not(.dekor){position:relative;z-index:3}
 #app[data-model=floral] #mus{width:42px;height:42px;border-radius:50%;background:#fbfaf6dd;color:#4a2438;border:1.5px solid #4a2438}
 /* bunga berlapis */
-.pojok{position:absolute;width:54%;aspect-ratio:1;z-index:2;pointer-events:none;opacity:var(--op-bunga,1)}
+.pojok{position:absolute;width:46%;aspect-ratio:1;z-index:2;pointer-events:none;opacity:var(--op-bunga,1)}
 .pojok img{position:absolute;margin:0;max-width:none;border-radius:0;object-fit:contain;object-position:left bottom;transform-origin:0 100%;will-change:rotate,scale;animation:ayun 4s ease-in-out infinite alternate}
-.pojok .l1{width:68%;height:68%;left:0;bottom:44%;animation-duration:5.4s;animation-delay:-2s}
+.pojok .l1{width:76%;height:76%;left:4%;bottom:30%;opacity:.8;animation-duration:5.4s;animation-delay:-2s}
 .pojok .l2{width:64%;height:64%;left:46%;bottom:0;animation-duration:4.3s;animation-delay:-1s}
 .pojok .l3{width:82%;height:82%;left:0;bottom:0;animation-duration:3.4s}
+#app[data-model=floral] .lembar>.dekor:is(.d1,.d2,.m1,.m2){display:none}
 @keyframes ayun{from{rotate:-4deg;scale:1}to{rotate:5deg;scale:1.05}}
 #app[data-model=floral][data-goyang=mati] .pojok img{animation:none}
 #app[data-model=floral] .pojok.ki{left:-5%;bottom:-2%}#app[data-model=floral] .pojok.ka{right:-5%;top:-2%;scale:-1 -1}
 #app[data-model=floral] .hero+.lembar>.pojok{width:40%}
 #app[data-model=floral] .mono .pojok{z-index:-1}
 #app[data-model=floral] .mono .pojok.a{width:84%;top:-12%;right:-46%}
-#app[data-model=floral] .mono .pojok.b{width:66%;left:0;bottom:6%}
+#app[data-model=floral] .mono .pojok.b{width:46%;left:-6%;bottom:3%}
+#app[data-model=floral] .cover button{position:relative;z-index:3}
 #app[data-model=floral] .cover{transition:opacity 1.4s ease}
 #app[data-model=floral] .cover.pergi{opacity:0;translate:0 0!important;scale:1!important;transform:none!important}
 #app[data-model=floral] .cover .pojok,#app[data-model=floral] .hero .pojok,#app[data-model=floral] .lembar .pojok{transition:translate 1.6s cubic-bezier(.22,.7,.25,1),opacity 1.4s}
@@ -592,10 +594,10 @@ async function undangan(slug){
   if(g.model==='floral'){
     const bg=esc(u.hiasan||'bunga.png'),
       lapisan=(k,f,c)=>`<img class="${k}" src="${f}" data-c="${bg}" alt="" onerror="this.onerror=null;this.src=this.dataset.c">`,
-      pojok=k=>`<div class="pojok ${k}">${lapisan('l1','daun1.png')}${lapisan('l2','daun2.png')}${lapisan('l3',bg)}</div>`,
+      pojok=k=>`<div class="pojok ${k}">${lapisan('l1','daun2.png')}${lapisan('l3',bg)}</div>`,
       pasang=(sel,h)=>app.querySelector(sel)?.insertAdjacentHTML('beforeend',h);
     pasang('.cover',pojok('ka')+pojok('ki'));pasang('.hero',pojok('ka'));pasang('.hero+.lembar',pojok('ki'));
-    pasang('.cover .mono',pojok('a')+pojok('b'));
+    pasang('.cover .mono',pojok('b'));
   }
   const au=$('au');
   $('buka').onclick=()=>{const c=$('cv');scrollTo(0,0);au?.play();c.classList.add('pergi');app.classList.add('buka');setTimeout(()=>c.remove(),g.model==='floral'?1500:900);
