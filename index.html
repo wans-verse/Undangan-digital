@@ -298,6 +298,9 @@ html.edit,html.edit body{overflow:auto!important;height:auto!important}.edit bod
 #cepat{position:fixed;z-index:49;display:flex;gap:2px;transform:translate(-50%,-100%);background:#fff;border-radius:10px;padding:2px;box-shadow:0 3px 14px #0004}
 #cepat button{width:auto;margin:0;padding:5px 9px;background:none;color:#17171c;font:600 12px 'Plus Jakarta Sans',sans-serif;white-space:nowrap;border-radius:8px}
 .garis{position:absolute;z-index:29;pointer-events:none;background:#ff3b6b}.garis.v{left:50%;top:0;bottom:0;width:1px}.garis.m{top:50%;left:0;right:0;height:1px}
+/* Animasi pindah tab di dasbor */
+.adm [data-v]:not([hidden]),.adm fieldset:not([hidden]){animation:masuk-tab .3s ease-out}
+@keyframes masuk-tab{from{opacity:0;translate:0 14px}}
 </style></head><body><main id="app"><div class="putar" role="status" aria-label="Memuat"></div></main><script>if(new URLSearchParams(location.search).has('w')||location.search.includes('pratinjau'))document.body.className='tunggu';else document.body.className='adm'</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
